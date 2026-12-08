@@ -91,7 +91,7 @@ router.post('/push/test', requireAdmin, async (req, res) => {
   try {
     const sent = await push.notifyAdmins({
       title: 'Notifications are working 🔔',
-      body: "You'll get an alert here for every new pickup or demolition request.",
+      body: "You'll get an alert here for every new pickup or full clearance request.",
       url: '/admin.html',
       tag: 'test',
     });
@@ -110,9 +110,9 @@ const STATUS_NOTICES = {
     cancelled: (id) => ['Request cancelled', `Pickup request #${id} was cancelled. Call us if this is unexpected.`],
   },
   demolition: {
-    confirmed: (id) => ['Site visit confirmed', `Demolition request #${id} is confirmed. Our team will call you to schedule the visit.`],
-    completed: (id) => ['Demolition completed ✅', `Thank you! Demolition request #${id} is complete.`],
-    cancelled: (id) => ['Request cancelled', `Demolition request #${id} was cancelled. Call us if this is unexpected.`],
+    confirmed: (id) => ['Visit confirmed', `Full clearance request #${id} is confirmed. Our team will call you to fix the visit.`],
+    completed: (id) => ['Clearance completed ✅', `Thank you! Full clearance request #${id} is complete.`],
+    cancelled: (id) => ['Request cancelled', `Full clearance request #${id} was cancelled. Call us if this is unexpected.`],
   },
 };
 
@@ -301,7 +301,7 @@ router.get('/demolition', requireAdmin, async (req, res) => {
     res.json(rows);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Failed to load demolition requests' });
+    res.status(500).json({ error: 'Failed to load full clearance requests' });
   }
 });
 

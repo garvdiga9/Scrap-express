@@ -295,7 +295,7 @@
     ['How and when will I be paid?', 'By cash or UPI at the site, or by bank transfer, whichever you prefer. The amount is worked out from the weighbridge weight at pickup, with a GST invoice.'],
     ['Where is your shop?', `Our shop is at ${shopAddress.full}. We have bought and sold scrap in Delhi since ${foundedYear}, and pick up from businesses anywhere within ${serviceKm} km.`],
     ['Do I need to create an account?', 'No. We send your quote on WhatsApp or email with a private link where you can accept it. An account is optional, and lets you track all your requests in one place.'],
-    ['Do you also do demolition?', `Yes. We demolish commercial and institutional buildings such as schools, hospitals, factories, warehouses and malls within ${serviceKm} km of Delhi, after a site survey and a detailed quote.`],
+    ['Do you also do full clearances (demolition)?', `Yes. From schools, factories, offices, hotels, restaurants, banquets, shops and more, we buy and take away everything that sells as scrap, in one go, anywhere within ${serviceKm} km of Delhi. Send us the details with photos, we visit the site and tell you our price (one price for everything, or by weight), and once you accept, we give you a date.`],
   ]; %>
   <section class="section" id="faq">
     <div class="container">
@@ -323,7 +323,7 @@
   '@type': 'RecyclingCenter',
   name: 'Scrap Express',
   alternateName: ['Scrap Dilli', 'ScrapDilli Delhi'],
-  description: 'Bulk scrap buyers for businesses in Delhi NCR: pickup from factories, offices, hospitals, hotels and restaurants, weighbridge weight, GST invoice, and building demolition.',
+  description: 'Bulk scrap buyers for businesses in Delhi NCR: pickup from factories, offices, hospitals, hotels and restaurants, weighbridge weight, GST invoice, and full clearance of business sites.',
   url: `${siteUrl}/`,
   logo: `${siteUrl}/icons/icon-512.png`,
   image: `${siteUrl}/images/og-image.png`,
@@ -342,7 +342,7 @@
     { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '09:00', closes: '20:00' },
   ],
   paymentAccepted: paymentModes.join(', '),
-  knowsAbout: ['Scrap buying', 'Bulk scrap pickup', 'E-waste recycling', 'Industrial scrap', 'Building demolition'],
+  knowsAbout: ['Scrap buying', 'Bulk scrap pickup', 'E-waste recycling', 'Industrial scrap', 'Full clearance of closing sites'],
 }) %></script>
 <script type="application/ld+json"><%- jsonLd({
   '@context': 'https://schema.org',

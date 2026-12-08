@@ -86,7 +86,7 @@
   const countOf = (el) => (el && !el.hidden ? parseInt(el.textContent, 10) || 0 : 0);
   const TILES = [
     ['requests', 'pickupCount', 'New pickup requests'],
-    ['demolition', 'demolitionCount', 'New demolition requests'],
+    ['demolition', 'demolitionCount', 'New full clearance requests'],
     ['callbacks', 'callbackCount', 'Call backs waiting'],
     ['grievances', 'grievanceCount', 'Open complaints'],
     ['board', 'unassignedCount', 'Pickups without staff'],

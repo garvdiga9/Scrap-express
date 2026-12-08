@@ -910,6 +910,17 @@ const demolitionAlert = document.getElementById('demolitionAlert');
 const demoSubmitBtn = document.getElementById('demoSubmitBtn');
 const demolitionMedia = setupMediaPicker(demolitionForm);
 
+/* "Other" type of place: ask what kind of place it is */
+const buildingTypeSelect = document.getElementById('buildingType');
+const otherPlaceWrap = document.getElementById('otherPlaceWrap');
+if (buildingTypeSelect && otherPlaceWrap) {
+  buildingTypeSelect.addEventListener('change', () => {
+    otherPlaceWrap.hidden = buildingTypeSelect.value !== 'Other';
+    if (!otherPlaceWrap.hidden) document.getElementById('otherPlace').focus();
+  });
+  demolitionForm.addEventListener('reset', () => { otherPlaceWrap.hidden = true; });
+}
+
 if (demolitionForm) demolitionForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   demolitionAlert.hidden = true;
@@ -920,6 +931,10 @@ if (demolitionForm) demolitionForm.addEventListener('submit', async (e) => {
   if (!payload.name || !payload.phone || !payload.buildingType
     || !payload.building || !payload.street || !payload.pincode || !payload.city || !payload.state || !payload.area) {
     showAlert(demolitionAlert, 'Please fill in all required fields marked with *.', 'error');
+    return;
+  }
+  if (payload.buildingType === 'Other' && !String(payload.otherPlace || '').trim()) {
+    showAlert(demolitionAlert, 'Please write what kind of place it is.', 'error');
     return;
   }
   if (window.SEArea.missingOther(demolitionForm)) {
@@ -951,6 +966,6 @@ if (demolitionForm) demolitionForm.addEventListener('submit', async (e) => {
     showAlert(demolitionAlert, err.message || 'Something went wrong. Please call us directly.', 'error');
   } finally {
     demoSubmitBtn.disabled = false;
-    demoSubmitBtn.textContent = 'Request Site Visit & Quote';
+    demoSubmitBtn.textContent = 'Ask for a Visit & Price';
   }
 });

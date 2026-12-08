@@ -36,7 +36,7 @@
           <h2>Your Requests</h2>
           <% if (!requests.length) { %>
             <div class="account-empty">
-              <p>No requests yet. When you book a pickup or demolition while logged in, it shows up here with its live status.</p>
+              <p>No requests yet. When you book a pickup or full clearance while logged in, it shows up here with its live status.</p>
               <a href="/book-pickup" class="btn btn-outline">Request a Bulk Pickup</a>
             </div>
           <% } else { %>
@@ -44,7 +44,7 @@
               <% requests.forEach((r) => { %>
                 <li class="request-item" id="request-<%= r.kind %>-<%= r.id %>">
                   <div class="request-main">
-                    <span class="request-kind"><%= r.kind === 'pickup' ? (r.delivery_mode === 'self' ? 'Drop-off' : 'Bulk Pickup') : 'Demolition' %> · #<%= r.id %> · <%= fmtDate(r.created_at) %></span>
+                    <span class="request-kind"><%= r.kind === 'pickup' ? (r.delivery_mode === 'self' ? 'Drop-off' : 'Bulk Pickup') : 'Full Clearance' %> · #<%= r.id %> · <%= fmtDate(r.created_at) %></span>
                     <strong class="request-detail"><%= r.detail %></strong>
                     <span class="request-meta"><%= [r.quantity && (r.item_quantities ? `${r.quantity} in total` : r.quantity), r.frequency, r.location].filter(Boolean).join(' · ') %></span>
                     <% if (r.item_quantities && r.item_quantities.length) { %>

@@ -11,14 +11,20 @@ const push = require('../lib/push');
 const live = require('../lib/live');
 const analytics = require('../lib/analytics');
 
-// POST /api/demolition - public: request a demolition site visit & quote,
-// optionally with photos/videos of the building.
+// POST /api/demolition - public: ask for a Full Clearance (what the trade
+// calls "demolition"): we take everything that sells as scrap from a
+// business site. Photos or a video of the
+// place are required. (The address and table keep the old name.)
 router.post('/', spam.limit('demolition', { max: 10 }), media.acceptMedia, spam.honeypot(), async (req, res) => {
-  const { name, buildingType, approxArea, notes } = req.body;
+  const { name, approxArea, notes } = req.body;
+  // "Other" type of place: keep what the customer typed, e.g. "Other: Gym".
+  const otherPlace = String(req.body.otherPlace ?? '').trim().slice(0, 80);
+  const buildingType = req.body.buildingType === 'Other' && otherPlace ? `Other: ${otherPlace}` : req.body.buildingType;
 
   if (!name || !req.body.phone || !buildingType) {
-    return res.status(400).json({ error: 'Name, phone and building type are required.' });
+    return res.status(400).json({ error: 'Name, phone and type of place are required.' });
   }
+  if (buildingType === 'Other') return res.status(400).json({ error: 'Please write what kind of place it is.' });
   if (!req.body.acceptTerms) {
     return res.status(400).json({ error: 'Please accept the Rules. If you don\'t see the tick-box, refresh this page.' });
   }
@@ -48,7 +54,8 @@ router.post('/', spam.limit('demolition', { max: 10 }), media.acceptMedia, spam.
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW(),$12,$13,NOW(),$14)
        RETURNING id`,
       [
-        name, phone, email, buildingType, site.address, approxArea || null, notes || null, customerId,
+        String(name).slice(0, 150), phone, email, String(buildingType).slice(0, 100), site.address,
+        approxArea ? String(approxArea).slice(0, 1000) : null, notes || null, customerId,
         site.pincode, site.latitude, site.longitude, RULES_VERSION, area, ticked(req.body.marketingOptIn),
       ]
     );
@@ -57,14 +64,14 @@ router.post('/', spam.limit('demolition', { max: 10 }), media.acceptMedia, spam.
     live.requestChanged(customerId);
     analytics.record('demolition_request', analytics.pageFrom(req));
     push.quietly(push.notifyAdmins({
-      title: `New demolition request #${rows[0].id} 🏗️`,
+      title: `New full clearance request #${rows[0].id} 🧹`,
       body: `${name} · ${buildingType} · ${area}`,
       url: `/admin.html#demolition-${rows[0].id}`,
       tag: `demolition-${rows[0].id}`,
     }));
     res.status(201).json({
       id: rows[0].id,
-      message: 'Request received! Our site survey team will call you shortly to schedule a visit.',
+      message: 'Request received! Our team will call you shortly to fix a time to visit the site.',
     });
   } catch (err) {
     console.error(err);

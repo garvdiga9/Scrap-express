@@ -24,7 +24,7 @@ async function loadCustomers(background = false) {
 function describeRequests(c) {
   const parts = [
     c.pickups && countLabel(c.pickups, 'pickup'),
-    c.demolitions && countLabel(c.demolitions, 'demolition'),
+    c.demolitions && countLabel(c.demolitions, 'full clearance'),
   ].filter(Boolean);
   return parts.length ? parts.join(', ') : 'None yet';
 }

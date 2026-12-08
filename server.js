@@ -348,9 +348,9 @@ const PAGES = [
     description: 'Sell scrap online: book a one-time or scheduled bulk scrap pickup from your factory, office or site in Delhi NCR or within 50 km of Delhi. Weighbridge weight, GST invoice.',
   },
   {
-    path: '/demolition', view: 'demolition', page: 'demolition', priority: '0.8',
-    title: 'Building Demolition Services in Delhi NCR | Scrap Express',
-    description: 'Demolition of schools, hospitals, factories, warehouses, malls and commercial buildings in Delhi NCR and within 50 km of Delhi, with a site survey and detailed quote.',
+    path: '/full-clearance', view: 'demolition', page: 'demolition', priority: '0.8',
+    title: 'Full Clearance of Business Sites in Delhi NCR | Scrap Express',
+    description: 'Clearing out a business? We buy and take away all the scrap from schools, factories, offices, hotels, restaurants, banquets and shops in Delhi NCR and within 50 km of Delhi, in one go.',
   },
   {
     path: '/areas', view: 'areas', page: 'areas', priority: '0.7',
@@ -369,8 +369,8 @@ const PAGES = [
   },
   {
     path: '/rules', view: 'rules', page: 'rules', priority: '0.3',
-    title: 'Pickup & Demolition Rules - Scrap Express',
-    description: 'The rules for bulk scrap pickups and demolition requests with Scrap Express: accurate details, weighbridge weight, scrap quality and being ready for the truck.',
+    title: 'Pickup & Full Clearance Rules - Scrap Express',
+    description: 'The rules for bulk scrap pickups and full clearances with Scrap Express: accurate details, weighbridge weight, scrap quality and being ready for the truck.',
   },
   {
     path: '/privacy', view: 'privacy', page: 'privacy', priority: '0.2',
@@ -420,6 +420,9 @@ const PAGE_DATA = {
 
 // Complaints to the Grievance Officer, and the scale's stamping certificate.
 app.use(require('./routes/grievance'));
+
+// The Full Clearance page's old address (the trade calls it "demolition").
+app.get('/demolition', (req, res) => res.redirect(301, `/full-clearance${req.url.slice('/demolition'.length)}`));
 
 PAGES.forEach(({ path: routePath, view, page, title, description }) => {
   app.get(routePath, async (req, res, next) => {

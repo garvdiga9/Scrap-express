@@ -58,7 +58,7 @@ function renderDemolitionRequests() {
       mediaBtn.textContent = `View ${r.media.length}`;
       mediaBtn.title = describeMedia(r.media);
       mediaBtn.addEventListener('click', () => {
-        document.getElementById('mediaDialogTitle').textContent = `Demolition Request #${r.id} · ${r.name}`;
+        document.getElementById('mediaDialogTitle').textContent = `Full Clearance #${r.id} · ${r.name}`;
         renderMediaGallery(document.getElementById('mediaDialogBody'), r.media);
         mediaDialog.showModal();
       });
@@ -103,7 +103,7 @@ function renderDemolitionRequests() {
     delBtn.title = 'Delete request';
     delBtn.innerHTML = '<svg class="icon"><use href="#icon-trash"/></svg>';
     delBtn.addEventListener('click', async () => {
-      if (!confirm('Delete this demolition request?')) return;
+      if (!confirm('Delete this full clearance request?')) return;
       await fetch(`/api/admin/demolition/${r.id}`, { method: 'DELETE' });
       allDemolitionRequests = allDemolitionRequests.filter((x) => x.id !== r.id);
       renderDemolitionRequests();
@@ -112,7 +112,7 @@ function renderDemolitionRequests() {
     docsBtn.className = 'view-btn';
     docsBtn.textContent = 'Papers';
     docsBtn.title = 'Weighbridge slip, GST invoice';
-    docsBtn.addEventListener('click', () => window.SEDocs.openDialog('demolition', r.id, `Demolition Request #${r.id} · ${r.name}`));
+    docsBtn.addEventListener('click', () => window.SEDocs.openDialog('demolition', r.id, `Full Clearance #${r.id} · ${r.name}`));
     actionTd.append(docsBtn, ' ');
     actionTd.appendChild(delBtn);
     tr.appendChild(actionTd);

@@ -10,7 +10,7 @@
       <%# Four links; booking is the "Get a Quote" button. "Services" opens a
           small menu (hover or tap); on phones its links are listed inline. %>
       <a href="/rates" class="nav-link<%= page === 'rates' ? ' active' : '' %>">Scrap Rates</a>
-      <% const services = [['/what-we-buy', 'what-we-buy', 'What We Buy'], ['/demolition', 'demolition', 'Demolition'], ['/buy-from-us', 'buy-from-us', 'Buy From Us']]; %>
+      <% const services = [['/what-we-buy', 'what-we-buy', 'What We Buy'], ['/full-clearance', 'demolition', 'Full Clearance'], ['/buy-from-us', 'buy-from-us', 'Buy From Us']]; %>
       <div class="nav-group" data-nav-group>
         <button type="button" class="nav-link nav-group-btn<%= services.some((x) => x[1] === page) ? ' active' : '' %>" aria-expanded="false" aria-controls="servicesMenu">Services <svg class="icon nav-caret" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="nav-menu" id="servicesMenu">

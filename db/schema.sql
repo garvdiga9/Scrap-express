@@ -693,3 +693,9 @@ CREATE INDEX IF NOT EXISTS tax_documents_kind_idx ON tax_documents (kind, create
 ALTER TABLE request_documents DROP CONSTRAINT IF EXISTS request_documents_kind_check;
 ALTER TABLE request_documents ADD CONSTRAINT request_documents_kind_check
   CHECK (kind IN ('weight_slip', 'invoice', 'other', 'weigh_photo', 'seller_invoice'));
+
+-- "Demolition" in our trade is a FULL CLEARANCE: taking everything that sells
+-- as scrap from a place that is closing down or replacing its old things.
+-- (The table keeps its old name.) building_type now holds the kind of place,
+-- approx_area what's there.
+ALTER TABLE demolition_requests ALTER COLUMN approx_area TYPE VARCHAR(1000);

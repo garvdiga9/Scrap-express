@@ -4,20 +4,28 @@
 
 <main id="top" tabindex="-1">
 
-  <!-- Demolition Services -->
+  <%# Full Clearance: what the trade calls "demolition". We take everything
+      that sells as scrap from a business site. (The page used to be
+      /demolition; that address still works.) %>
   <section class="section page-top" id="demolition">
     <div class="container book-inner">
       <div class="section-head book-head">
-        <span class="eyebrow">Commercial Demolition</span>
-        <h1>Building Demolition Services</h1>
-        <p>From schools and factories to malls, hospitals and banquet halls, we demolish commercial and institutional buildings — and recycle the scrap it generates.</p>
+        <span class="eyebrow">Full Clearance</span>
+        <h1>Clearing Out Your Business? We Buy All the Scrap.</h1>
+        <p>We buy and take away everything that sells as scrap from your business site, in one go. In the trade this is called demolition.</p>
         <ul class="book-points">
-          <li><svg class="icon"><use href="#icon-building"/></svg> Schools, hospitals &amp; institutional buildings</li>
-          <li><svg class="icon"><use href="#icon-crane"/></svg> Factories, warehouses &amp; industrial sheds</li>
-          <li><svg class="icon"><use href="#icon-hardhat"/></svg> Experienced crew &amp; heavy equipment</li>
-          <li><svg class="icon"><use href="#icon-check"/></svg> Site survey &amp; detailed quote</li>
+          <li><svg class="icon"><use href="#icon-building"/></svg> Schools, factories, offices, hotels, restaurants, banquets, hospitals, shops and more</li>
+          <li><svg class="icon"><use href="#icon-chair"/></svg> Furniture, machines, kitchen equipment, ACs, computers, wiring, doors, shutters, lights: anything that sells as scrap</li>
           <li><svg class="icon"><use href="#icon-map"/></svg> Sites within <%= serviceKm %> km of Delhi's boundary</li>
         </ul>
+        <h2 class="clear-steps-title">How it works</h2>
+        <ol class="clear-steps">
+          <li>Send us the details with photos of the place</li>
+          <li>We visit the site to see everything</li>
+          <li>We tell you our price: one price for everything, or by weight</li>
+          <li>Once you accept, we give you a date</li>
+          <li>Our team clears it all and leaves the place empty</li>
+        </ol>
       </div>
       <% const c = locals.customer || {}; %>
       <form class="book-form" id="demolitionForm" method="post" novalidate>
@@ -43,32 +51,39 @@
             <input type="email" id="demoEmail" name="email" maxlength="200" autocomplete="email" placeholder="you@example.com" value="<%= c.email || '' %>">
           </div>
           <div class="form-group">
-            <label for="buildingType">Building Type *</label>
+            <label for="buildingType">Type of Place *</label>
             <select id="buildingType" name="buildingType" required>
-              <option value="" disabled selected>Select building type</option>
-              <option>School / Institution</option>
-              <option>Factory / Industrial Shed</option>
-              <option>Warehouse</option>
-              <option>Commercial Complex</option>
-              <option>Residential Building</option>
+              <option value="" disabled selected>Select the type of place</option>
+              <option>School / College / Institute</option>
+              <option>Factory / Workshop</option>
+              <option>Office</option>
+              <option>Hotel / Restaurant / Banquet Hall</option>
+              <option>Hospital / Clinic</option>
+              <option>Shop / Showroom / Mall</option>
+              <option>Warehouse / Godown</option>
+              <option>House / Farm House</option>
               <option>Other</option>
             </select>
+            <div class="other-area" id="otherPlaceWrap" hidden>
+              <label for="otherPlace">What kind of place is it? *</label>
+              <input type="text" id="otherPlace" name="otherPlace" maxlength="80" placeholder="e.g. Gym, Cinema, Petrol pump">
+            </div>
           </div>
         </div>
-        <h2 class="form-section-title">Where is the building?</h2>
+        <h2 class="form-section-title">Where is the place?</h2>
         <%- include('partials/location-fields', { prefix: 'demo', c: {}, site: true }) %>
         <%- include('partials/area-field', { prefix: 'demo', c: {}, required: true }) %>
         <div class="form-group">
-          <label for="approxArea">Approx. Built-up Area</label>
-          <input type="text" id="approxArea" name="approxArea" placeholder="e.g. 20,000 sq. ft. / 3 floors">
+          <label for="approxArea">What's there? (roughly)</label>
+          <textarea id="approxArea" name="approxArea" rows="3" maxlength="1000" placeholder="e.g. 60 desks and chairs, 8 split ACs, kitchen equipment, 2 floors of wiring and lights"></textarea>
         </div>
-        <%- include('partials/media-upload', { hint: 'Photos or a walk-through video of the building, inside and out.' }) %>
+        <%- include('partials/media-upload', { hint: 'Photos or a walk-through video of the place and what is in it.' }) %>
         <div class="form-group">
           <label for="demoNotes">Additional Notes</label>
-          <textarea id="demoNotes" name="notes" rows="2" placeholder="Timeline, special requirements, etc."></textarea>
+          <textarea id="demoNotes" name="notes" rows="2" placeholder="Floors, lift, parking for a truck, best time to visit, etc."></textarea>
         </div>
         <%- include('partials/rules-check') %>
-        <button type="submit" class="btn btn-accent btn-lg btn-block" id="demoSubmitBtn">Request Site Visit &amp; Quote</button>
+        <button type="submit" class="btn btn-accent btn-lg btn-block" id="demoSubmitBtn">Ask for a Visit &amp; Price</button>
       </form>
     </div>
   </section>

@@ -93,7 +93,7 @@
       <p class="nav-group-title">Requests</p>
       <div class="nav-group-tabs">
         <button class="tab-btn" data-tab="requests" data-title="Pickup Requests">Pickup <span class="tab-long">Requests</span> <span class="tab-count" id="pickupCount" hidden></span></button>
-        <button class="tab-btn" data-tab="demolition" data-title="Demolition Requests">Demolition <span class="tab-long">Requests</span> <span class="tab-count" id="demolitionCount" hidden></span></button>
+        <button class="tab-btn" data-tab="demolition" data-title="Full Clearance Requests">Full Clearance <span class="tab-long">Requests</span> <span class="tab-count" id="demolitionCount" hidden></span></button>
         <button class="tab-btn" data-tab="callbacks" data-title="Call Backs">Call Backs <span class="tab-count" id="callbackCount" hidden></span></button>
         <button class="tab-btn" data-tab="grievances" data-title="Complaints">Complaints <span class="tab-count" id="grievanceCount" hidden></span></button>
       </div>
@@ -204,10 +204,10 @@
       </div>
     </section>
 
-    <!-- Demolition requests tab -->
+    <!-- Full clearance requests tab ("demolition" in the trade and in the code) -->
     <section class="tab-panel" id="tab-demolition">
       <div class="panel-head">
-        <h2>Demolition Requests</h2>
+        <h2>Full Clearance Requests</h2>
         <select id="demolitionStatusFilter">
           <option value="all">All statuses</option>
           <option value="pending">Pending</option>
@@ -220,8 +220,8 @@
         <table class="admin-table" id="demolitionTable">
           <thead>
             <tr>
-              <th>Date</th><th>Name</th><th>Phone</th><th>Building Type</th><th>Location</th>
-              <th>Approx. Area</th><th>Media</th><th>Status</th><th></th>
+              <th>Date</th><th>Name</th><th>Phone</th><th>Place</th><th>Location</th>
+              <th>What's There</th><th>Media</th><th>Status</th><th></th>
             </tr>
           </thead>
           <tbody id="demolitionBody">
@@ -601,7 +601,7 @@
             <option value="">Everything</option>
             <option value="login">Sign-ins</option>
             <option value="requests">Pickup requests</option>
-            <option value="demolition">Demolition requests</option>
+            <option value="demolition">Full clearance requests</option>
             <option value="cash">Money</option>
             <option value="rates">Rates</option>
             <option value="staff">Staff</option>
