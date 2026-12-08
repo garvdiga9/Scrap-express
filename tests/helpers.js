@@ -116,6 +116,8 @@ async function cleanUp() {
   await pool.query("DELETE FROM workers WHERE name LIKE 'Test %'");
   await pool.query("DELETE FROM customers WHERE firebase_uid LIKE 'test-%'");
   await pool.query("DELETE FROM admin_activity WHERE admin_name LIKE 'Test %'");
+  // Only the tests' stand-in WhatsApp API ever sends from the test site.
+  await pool.query("DELETE FROM whatsapp_messages WHERE wa_id LIKE 'wamid.test-%' OR wa_id IS NULL OR direction = 'in'");
 }
 
 module.exports = {

@@ -699,3 +699,24 @@ ALTER TABLE request_documents ADD CONSTRAINT request_documents_kind_check
 -- (The table keeps its old name.) building_type now holds the kind of place,
 -- approx_area what's there.
 ALTER TABLE demolition_requests ALTER COLUMN approx_area TYPE VARCHAR(1000);
+
+-- Automatic WhatsApp messages (lib/whatsapp.js): every message we send, and
+-- every reply a customer sends back to the WhatsApp Business number (which
+-- nobody can open in the normal WhatsApp app). Meta reports delivery back
+-- through /api/whatsapp/webhook, which updates the status.
+CREATE TABLE IF NOT EXISTS whatsapp_messages (
+  id SERIAL PRIMARY KEY,
+  direction VARCHAR(3) NOT NULL DEFAULT 'out' CHECK (direction IN ('out', 'in')),
+  phone VARCHAR(20) NOT NULL,
+  kind VARCHAR(30),
+  request_type VARCHAR(20),
+  request_id INTEGER,
+  body TEXT,
+  status VARCHAR(12) NOT NULL DEFAULT 'sent' CHECK (status IN ('sent', 'delivered', 'read', 'failed', 'received')),
+  error TEXT,
+  wa_id VARCHAR(128),
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_whatsapp_messages_created ON whatsapp_messages(created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_whatsapp_messages_wa_id ON whatsapp_messages(wa_id) WHERE wa_id IS NOT NULL;

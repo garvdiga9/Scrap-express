@@ -14,6 +14,7 @@ const media = require('../lib/media');
 const push = require('../lib/push');
 const live = require('../lib/live');
 const analytics = require('../lib/analytics');
+const notify = require('../lib/notify');
 
 const OTHER = 'Other';
 const MAX_OTHER_LENGTH = 100;
@@ -228,6 +229,7 @@ router.post('/', spam.limit('pickup', { max: 10 }), media.acceptMedia, spam.hone
       .catch((err) => { console.error('saving pickup media failed', err); return 0; });
     live.publish('requests');
     analytics.record('quote_request', analytics.pageFrom(req));
+    notify.quietly('received', requestId);
     push.quietly(push.notifyAdmins({
       title: `New ${deliveryMode === 'self' ? 'drop-off' : 'pickup'} request #${requestId} 📦`,
       body: [companyName, quantity, area, deliveryMode === 'self' ? 'customer sends it' : null, needsDismantling ? 'needs taking down' : null, files ? `${files} photo${files === 1 ? '' : 's'}/video${files === 1 ? '' : 's'}` : 'no photos']

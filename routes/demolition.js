@@ -10,6 +10,7 @@ const media = require('../lib/media');
 const push = require('../lib/push');
 const live = require('../lib/live');
 const analytics = require('../lib/analytics');
+const notify = require('../lib/notify');
 
 // POST /api/demolition - public: ask for a Full Clearance (what the trade
 // calls "demolition"): we take everything that sells as scrap from a
@@ -63,6 +64,7 @@ router.post('/', spam.limit('demolition', { max: 10 }), media.acceptMedia, spam.
       .catch((err) => console.error('saving demolition media failed', err));
     live.requestChanged(customerId);
     analytics.record('demolition_request', analytics.pageFrom(req));
+    notify.clearanceQuietly('received', rows[0].id);
     push.quietly(push.notifyAdmins({
       title: `New full clearance request #${rows[0].id} 🧹`,
       body: `${name} · ${buildingType} · ${area}`,

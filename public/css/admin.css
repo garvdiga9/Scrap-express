@@ -662,3 +662,16 @@ body[data-role="manager"] .icon-btn:has(use[href="#icon-trash"]) { display: none
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
 #saleForm { margin-top: 22px; }
 .sale-item input, .sale-item select { width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 10px; }
+
+/* WhatsApp tab */
+.wa-steps { margin-bottom: 18px; }
+.wa-steps ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.5; }
+.wa-steps code { font-size: 12.5px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+.wa-test { max-width: 420px; margin-bottom: 20px; }
+.wa-sub { display: block; color: var(--color-text-light); font-size: 12px; }
+.wa-kind { display: block; font-weight: 600; font-size: 13px; }
+.wa-text { display: block; font-size: 13px; color: var(--color-text-light); max-width: 480px; }
+.wa-error { display: block; color: #b91c1c; font-size: 12px; margin-top: 2px; }
+.wa-reply { color: #1d4ed8; font-weight: 600; }
+.wa-attention td { background: #fff7ed; }
+.wa-msg { text-align: left; }

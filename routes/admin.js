@@ -10,6 +10,7 @@ const {
 const rates = require('../lib/rates');
 const media = require('../lib/media');
 const push = require('../lib/push');
+const notify = require('../lib/notify');
 const { mountPushRoutes } = require('./push');
 const updates = require('../lib/updates');
 const live = require('../lib/live');
@@ -238,6 +239,7 @@ router.put('/requests/:id/quote', requireAdmin, async (req, res) => {
     live.requestChanged(rows[0].customer_id, rows[0].quote_token);
     const lines = items.slice(0, 2).map((item) => `${item.material} ${formatQuoteRate(item)}`);
     if (items.length > 2) lines.push(`+${items.length - 2} more`);
+    notify.quietly('quoted', rows[0].id, {}, { only: ['whatsapp'] });
     push.quietly(push.notifyCustomer(rows[0].customer_id, {
       title: 'Your quote is ready 💰',
       body: `Request #${rows[0].id}: ${lines.join(', ')}. Tap to accept or decline.`,
@@ -322,6 +324,7 @@ router.patch('/demolition/:id', requireAdmin, async (req, res) => {
     res.json(row);
     live.requestChanged(row.customer_id);
     notifyStatusChange('demolition', row, oldStatus);
+    if (row.status !== oldStatus) notify.clearanceQuietly(row.status, row.id);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to update request' });

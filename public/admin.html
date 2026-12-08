@@ -123,6 +123,7 @@
         <button class="tab-btn" data-tab="photos" data-title="Photos">Photos</button>
         <button class="tab-btn" data-tab="lots" data-title="Buy From Us">Buy From Us <span class="tab-count" id="lotEnquiryCount" hidden></span></button>
         <button class="tab-btn" data-tab="subscribers" data-title="Subscribers">Subscribers</button>
+        <button class="tab-btn" data-tab="whatsapp" data-title="WhatsApp">WhatsApp <span class="tab-count" id="waAlertCount" hidden></span></button>
         <button class="tab-btn" data-tab="analytics" data-title="Analytics">Analytics</button>
         <button class="tab-btn owner-only" data-tab="team" data-title="Team">Team</button>
       </div>
@@ -511,6 +512,37 @@
       </div>
       <p class="admin-card-hint">Complaints sent from the Grievance Officer page. Each one was acknowledged automatically with a ticket number. Reply and mark it resolved within 7 days: the customer sees your reply on the complaint status page.</p>
       <div id="grievanceList" class="grievance-list"><p class="table-empty">Loading complaints…</p></div>
+    </section>
+
+    <section class="tab-panel" id="tab-whatsapp">
+      <div class="panel-head">
+        <h2>WhatsApp</h2>
+      </div>
+      <p class="admin-card-hint">Customers get an automatic WhatsApp at every step: request received, quote ready, choose a time, booked, on the way, weighed, paid, reminders, and full clearance updates. Messages that couldn't be delivered and customers' replies show here, and come to our phones as alerts. The business number can't be opened in the normal WhatsApp app, so reply to them from our own WhatsApp.</p>
+      <ul class="sub-channels" id="waSetup"></ul>
+      <div class="admin-card wa-steps" id="waSteps" hidden>
+        <h3>How to switch it on</h3>
+        <ol>
+          <li>Make a Meta Business account and a WhatsApp Business Platform (Cloud API) app, with a phone number that isn't on the normal WhatsApp app.</li>
+          <li>On the server, add <code>WHATSAPP_TOKEN</code> (a permanent token) and <code>WHATSAPP_PHONE_NUMBER_ID</code>.</li>
+          <li>Ask Meta to approve a <strong>Utility</strong> template with one slot, e.g. "ScrapDilli update: {{1}} For any question, call or WhatsApp us on +91 98188 26333." Put its name in <code>WHATSAPP_PICKUP_TEMPLATE</code>.</li>
+          <li>For delivery reports and replies: in the Meta app, set the webhook to <code>/api/whatsapp/webhook</code> on our website, subscribe to "messages", and add <code>WHATSAPP_VERIFY_TOKEN</code> and <code>WHATSAPP_APP_SECRET</code> on the server.</li>
+          <li>Send a test message below.</li>
+        </ol>
+      </div>
+      <form class="admin-card owner-only wa-test" id="waTestForm" novalidate>
+        <h3>Send a test message</h3>
+        <label for="waTestPhone">Mobile number</label>
+        <input type="tel" id="waTestPhone" maxlength="15" placeholder="98765 43210" autocomplete="off">
+        <div id="waTestAlert" class="form-alert" hidden></div>
+        <div class="admin-card-actions"><button type="submit" class="btn btn-primary">Send Test</button></div>
+      </form>
+      <div class="table-wrap">
+        <table class="admin-table" id="waTable">
+          <thead><tr><th>When</th><th>Who</th><th>Message</th><th>Status</th></tr></thead>
+          <tbody id="waBody"><tr><td colspan="4" class="table-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
     </section>
 
     <section class="tab-panel" id="tab-team">
@@ -914,6 +946,7 @@
 <script src="/js/admin/schedule.js"></script>
 <script src="/js/admin/money.js"></script>
 <script src="/js/admin/bills.js"></script>
+<script src="/js/admin/whatsapp.js"></script>
 <script src="/js/admin/board.js"></script>
 <script src="/js/admin/ratings.js"></script>
 <script src="/js/admin/team.js"></script>

@@ -93,6 +93,8 @@ if (brand.changed) {
 }
 // Browsers send what the security policy blocked here (logged).
 app.post('/api/csp-report', express.json({ type: ['application/csp-report', 'application/json', 'application/reports+json'], limit: '20kb' }), cspReport);
+// Meta's WhatsApp webhook reads its body raw, to check Meta's signature.
+app.use('/api/whatsapp/webhook', require('./routes/whatsapp-webhook'));
 app.use(express.json({ limit: '200kb' }));
 
 // Flood protection: a generous cap per connection on everything (a normal
@@ -228,6 +230,7 @@ app.use('/api/admin', adminRouter);
 app.use('/api/admin', adminContentRouter); // photos, lots for sale, enquiries
 app.use('/api/admin', require('./routes/admin-workers')); // workers, attendance, pay
 app.use('/api/admin', require('./routes/admin-tax')); // bills and GST papers
+app.use('/api/admin', require('./routes/admin-whatsapp')); // automatic WhatsApp
 app.use('/api/staff', require('./routes/staff'));
 app.use('/api/lots', express.urlencoded({ extended: false }), lotsRouter);
 app.use('/api/customer', customerRouter);
