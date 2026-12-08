@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= d.title %><%= d.number ? ` ${d.number}` : '' %></title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/css/receipt.css">
+</head>
+<%# One bill or GST paper (lib/tax-docs.js): purchase voucher, reverse-charge
+    self-invoice and payment voucher, details for a seller's GST invoice, or our
+    own tax invoice. English only, as GST papers are. %>
+<%
+  const money = (n) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const day = (v) => new Date(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+  const us = d.us;
+  const p = d.party;
+  const intra = d.intraState;
+  const showTax = ['si', 'sd', 'inv'].includes(d.kind);
+  const qtyText = (l) => (l.qty == null ? '—' : `${Number(l.qty).toLocaleString('en-IN')}${l.unit ? ` ${l.unit}` : ''}`);
+  const rateText = (l) => (l.rateUnit ? `${money(l.rate)} ${l.rateUnit}` : `${money(l.rate)}${l.unit ? ` / ${l.unit}` : ''}`);
+  const fromUs = ['si', 'inv'].includes(d.kind);
+  const cancelled = Boolean(d.cancelledAt);
+%>
+<body>
+<main class="receipt tax-doc">
+  <% if (d.draft) { %>
+  <p class="tax-banner">DRAFT, not valid. Our legal name and GSTIN are not set yet, so this paper has no number.</p>
+  <% } %>
+  <% if (cancelled) { %>
+  <p class="tax-banner">CANCELLED<%= d.cancelReason ? `: ${d.cancelReason}` : '' %></p>
+  <% } %>
+  <% if (d.kind === 'sd') { %>
+  <p class="tax-banner tax-banner-info">This is not an invoice. These are the details for the GST tax invoice the seller issues to us. Please sign and stamp your own invoice with these details and upload it, or hand it to our staff.</p>
+  <% } %>
+
+  <header class="receipt-head">
+    <div>
+      <p class="tax-us"><%= us.name || 'Legal name not set yet' %></p>
+      <p class="receipt-small"><%= us.address %></p>
+      <p class="receipt-small">
+        <% if (us.gstin) { %>GSTIN: <strong><%= us.gstin %></strong> · <% } %>State: <%= us.stateName %> (<%= us.stateCode %>)
+      </p>
+    </div>
+    <div class="receipt-title">
+      <h1><%= d.title %></h1>
+      <% if (d.number) { %><p><%= d.number %></p><% } %>
+      <p class="receipt-small">Date: <%= day(d.date) %></p>
+    </div>
+  </header>
+
+  <section class="receipt-parties">
+    <div>
+      <h2><%= d.kind === 'inv' ? 'Bill to (buyer)' : d.kind === 'sd' ? 'Invoice to be issued to (buyer)' : 'Supplier (seller)' %></h2>
+      <% if (d.kind === 'sd') { %>
+      <p><strong><%= us.name || 'Legal name not set yet' %></strong><br><%= us.address %><br>
+        <% if (us.gstin) { %>GSTIN: <%= us.gstin %><br><% } %>State: <%= us.stateName %> (<%= us.stateCode %>)</p>
+      <% } else { %>
+      <p><strong><%= p.company || p.name %></strong>
+        <% if (p.company && p.name) { %><br><%= p.name %><% } %>
+        <% if (p.address) { %><br><%= p.address %><% } %>
+        <% if (p.gstin) { %><br>GSTIN: <%= p.gstin %><% } else if (d.kind !== 'inv') { %><br>Unregistered (no GSTIN)<% } %>
+        <% if (p.idText) { %><br><%= p.idText %><% } %>
+        <br>State: <%= p.stateName %><% if (p.stateCode) { %> (<%= p.stateCode %>)<% } %>
+      </p>
+      <% } %>
+    </div>
+    <div>
+      <h2>Details</h2>
+      <p>
+        <% if (d.pickup) { %><%= d.pickup.dropOff ? 'Drop-off' : 'Pickup' %>: #<%= d.pickup.id %><br><% } %>
+        <% if (d.placeOfSupply) { %>Place of supply: <%= d.placeOfSupply %><br><% } %>
+        <% if (d.kind === 'si') { %>Tax payable on reverse charge: <strong>Yes</strong><br><% } %>
+        <% if (d.kind === 'inv') { %>Tax payable on reverse charge: No<br><% } %>
+        <% if (d.kind === 'sd') { %>Supplier: <%= p.company || p.name %><% if (p.gstin) { %> (<%= p.gstin %>)<% } %><br><% } %>
+        <% if (d.vehicle) { %>Vehicle: <%= d.vehicle %><br><% } %>
+        <% if (d.ewayBill) { %>E-way bill: <%= d.ewayBill %><br><% } %>
+        <% if (d.pickup && d.pickup.paidAt && ['pv', 'rv'].includes(d.kind)) { %>Paid: <%= day(d.pickup.paidAt) %><%= d.pickup.method ? ` by ${d.pickup.method}` : '' %><br><% } %>
+        <% if (d.pickup && d.pickup.reference && ['pv', 'rv'].includes(d.kind)) { %>Reference: <%= d.pickup.reference %><% } %>
+      </p>
+    </div>
+  </section>
+
+  <table class="receipt-table tax-table">
+    <thead>
+      <tr>
+        <th>#</th><th>Description</th><th>HSN</th><th>Qty</th><th>Rate (₹)</th>
+        <% if (showTax) { %><th>GST</th><% } %>
+        <th>Taxable value (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% d.lines.forEach((l, i) => { %>
+      <tr>
+        <td><%= i + 1 %></td>
+        <td><%= l.description %></td>
+        <td><%= l.hsn || '—' %></td>
+        <td><%= qtyText(l) %></td>
+        <td><%= rateText(l) %></td>
+        <% if (showTax) { %><td><%= l.gstRate %>%</td><% } %>
+        <td><%= money(l.taxable) %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <table class="receipt-table tax-totals">
+    <tbody>
+      <tr><th>Taxable value</th><td><%= money(d.taxable) %></td></tr>
+      <% if (showTax && d.tax) { %>
+        <% if (intra) { %>
+        <tr><th>CGST</th><td><%= money(d.tax.cgst) %></td></tr>
+        <tr><th>SGST</th><td><%= money(d.tax.sgst) %></td></tr>
+        <% } else { %>
+        <tr><th>IGST</th><td><%= money(d.tax.igst) %></td></tr>
+        <% } %>
+      <% } %>
+      <% if (d.kind === 'inv') { %>
+        <tr><th>Invoice value</th><td><%= money(d.invoiceValue) %></td></tr>
+        <% if (d.tcs) { %><tr><th>TCS u/s 206C(1) at <%= d.tcs.rate %>%</th><td><%= money(d.tcs.amount) %></td></tr><% } %>
+        <% if (d.roundOff) { %><tr><th>Round off</th><td><%= money(d.roundOff) %></td></tr><% } %>
+      <% } %>
+    </tbody>
+    <tfoot>
+      <tr>
+        <th><%= d.kind === 'pv' ? 'Amount paid to seller' : d.kind === 'rv' ? 'Amount paid to supplier' : d.kind === 'inv' ? 'Total receivable' : 'Invoice total' %></th>
+        <td>₹ <%= money(d.total) %></td>
+      </tr>
+    </tfoot>
+  </table>
+  <p class="tax-words"><%= inWords(d.total) %></p>
+
+  <% if (d.kind === 'pv') { %>
+    <% if (d.rcmTax) { %><p class="receipt-note">GST of ₹ <%= money(d.rcmTax.total) %> on the metal scrap in this purchase is paid by us under reverse charge (self-invoice issued separately).</p><% } %>
+    <% if (d.sellerTax) { %><p class="receipt-note">The seller is GST-registered and charges GST of ₹ <%= money(d.sellerTax.total) %> on their own tax invoice to us.</p><% } %>
+    <% if (d.gstTds) { %><p class="receipt-note">GST TDS of ₹ <%= money(d.gstTds.tax.total) %> (<%= d.gstTds.rate %>% of ₹ <%= money(d.gstTds.base) %>) is deducted and deposited by us.</p><% } %>
+  <% } %>
+  <% if (d.kind === 'si') { %>
+    <p class="receipt-note">Self-invoice issued by the recipient for supply received from an unregistered supplier, on which GST is payable by us under reverse charge (section 9(3) / 9(4) of the CGST Act, Notification 6/2024 – Central Tax (Rate)).</p>
+  <% } %>
+  <% if (d.kind === 'rv') { %>
+    <p class="receipt-note">Payment voucher for supply received from an unregistered supplier, on which GST of ₹ <%= money(d.tax.total) %> is paid by us under reverse charge.</p>
+  <% } %>
+  <% if (d.kind === 'sd') { %>
+    <p class="receipt-note">Please put on your invoice: your GSTIN, an invoice number and date, the HSN codes and the GST shown above. Tax payable on reverse charge: No.</p>
+    <% if (d.gstTds) { %><p class="receipt-note">We deduct GST TDS of ₹ <%= money(d.gstTds.tax.total) %> (<%= d.gstTds.rate %>% of ₹ <%= money(d.gstTds.base) %>) and deposit it against your GSTIN; it shows in your GST portal as a credit.</p><% } %>
+  <% } %>
+  <% if (d.note) { %><p class="receipt-note"><%= d.note %></p><% } %>
+
+  <% if (d.kind !== 'sd') { %>
+  <div class="tax-sign">
+    <% if (d.kind === 'rv' || d.kind === 'pv') { %>
+    <div><p>Received by (seller)</p></div>
+    <% } %>
+    <div><p>For <%= us.name || '________________' %></p><p class="tax-sign-line">Authorised signatory</p></div>
+  </div>
+  <% } %>
+
+  <p class="receipt-small receipt-fine"><%= fromUs ? 'This is a computer-generated document.' : 'This is a computer-generated voucher.' %></p>
+  <p class="receipt-actions"><button type="button" onclick="window.print()">Print or save as PDF</button></p>
+</main>
+</body>
+</html>

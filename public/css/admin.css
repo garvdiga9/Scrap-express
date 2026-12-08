@@ -641,3 +641,24 @@ body[data-role="manager"] .icon-btn:has(use[href="#icon-trash"]) { display: none
 @media (display-mode: standalone) {
   .admin-body { overscroll-behavior-y: contain; }
 }
+
+/* Rates: HSN code and GST rate for the bills. */
+.rate-tax { display: flex; gap: 6px; align-items: center; }
+.rate-tax .rate-hsn { width: 84px; }
+.rate-tax .rate-gst { width: auto; }
+.bills-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border, #e2e8f0); }
+.bills-box h3 { margin: 0 0 6px; }
+.bills-box .docs-list li { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+/* Bills and GST tab. */
+.bills-month { margin: 6px 0 12px; }
+.bills-month input { width: auto; }
+.sale-items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.sale-item { display: grid; grid-template-columns: minmax(160px, 2fr) 90px 90px 80px 100px 80px auto; gap: 6px; align-items: center; }
+@media (max-width: 760px) { .sale-item { grid-template-columns: 1fr 1fr 1fr; } .sale-item input:first-child { grid-column: 1 / -1; } }
+.check-row { display: flex; gap: 8px; align-items: center; margin: 12px 0 4px; font-weight: 600; }
+.check-row input { width: auto; }
+.row-cancelled td { color: #94a3b8; text-decoration: line-through; }
+.row-cancelled td:last-child { text-decoration: none; }
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+#saleForm { margin-top: 22px; }
+.sale-item input, .sale-item select { width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 10px; }

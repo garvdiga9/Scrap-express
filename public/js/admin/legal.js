@@ -44,6 +44,7 @@ function fillLegal(v) {
   const el = legalForm.elements;
   el.entityName.value = v.entityName;
   el.gstin.value = v.gstin;
+  el.address.value = v.address || '';
   el.udyam.value = v.udyam;
   el.dpiit.value = v.dpiit;
   el.bankDays.value = v.bankDays || '';
@@ -94,6 +95,7 @@ legalForm.addEventListener('submit', async (e) => {
   const body = {
     entityName: el.entityName.value,
     gstin: el.gstin.value,
+    address: el.address.value,
     udyam: el.udyam.value,
     dpiit: el.dpiit.value,
     bankDays: el.bankDays.value,

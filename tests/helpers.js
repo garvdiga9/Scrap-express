@@ -99,6 +99,7 @@ async function cleanUp() {
   const { rows } = await pool.query("SELECT id FROM pickup_requests WHERE company_name LIKE 'Test %'");
   const ids = rows.map((r) => r.id);
   if (ids.length) {
+    await pool.query('DELETE FROM tax_documents WHERE request_id = ANY($1)', [ids]);
     await pool.query("DELETE FROM request_documents WHERE request_type = 'pickup' AND request_id = ANY($1)", [ids]);
     await pool.query("DELETE FROM request_events WHERE request_type = 'pickup' AND request_id = ANY($1)", [ids]);
     await pool.query("DELETE FROM request_media WHERE request_type = 'pickup' AND request_id = ANY($1)", [ids]);

@@ -23,7 +23,7 @@ function showRatesUpdated(iso) {
 }
 
 async function loadRates(background = false) {
-  if (!background) ratesBody.innerHTML = '<tr><td colspan="5" class="table-empty">Loading rates…</td></tr>';
+  if (!background) ratesBody.innerHTML = '<tr><td colspan="6" class="table-empty">Loading rates…</td></tr>';
   try {
     await loadRateGroups().catch(() => {});
     const res = await fetch('/api/admin/rates');
@@ -32,13 +32,13 @@ async function loadRates(background = false) {
     showRatesUpdated(res.headers.get('X-Rates-Updated'));
     const rates = await res.json();
     if (!rates.length) {
-      ratesBody.innerHTML = '<tr><td colspan="5" class="table-empty">No categories yet.</td></tr>';
+      ratesBody.innerHTML = '<tr><td colspan="6" class="table-empty">No categories yet.</td></tr>';
       return;
     }
     renderRates(rates);
   } catch (err) {
     if (background) return;
-    ratesBody.innerHTML = '<tr><td colspan="5" class="table-empty">Failed to load rates.</td></tr>';
+    ratesBody.innerHTML = '<tr><td colspan="6" class="table-empty">Failed to load rates.</td></tr>';
   }
 }
 
@@ -58,6 +58,13 @@ function renderRates(rates) {
     const input = tr.querySelector('input');
     if (input.value === input.dataset.saved) input.value = rate.price;
     input.dataset.saved = rate.price;
+    const hsn = tr.querySelector('.rate-hsn');
+    const guess = rate.tax_guess || {};
+    hsn.placeholder = guess.hsn || 'HSN';
+    if (document.activeElement !== hsn) hsn.value = rate.hsn || '';
+    const gstRate = tr.querySelector('.rate-gst');
+    gstRate.options[0].textContent = `${guess.gstRate != null ? guess.gstRate : 18}% (auto)`;
+    if (document.activeElement !== gstRate) gstRate.value = rate.gst_rate == null ? '' : String(Number(rate.gst_rate));
     if (ratesBody.children[i] !== tr) ratesBody.insertBefore(tr, ratesBody.children[i] || null);
   });
   rows.forEach((tr) => tr.remove());
@@ -127,6 +134,33 @@ function buildRateRow(rate) {
   wrap.append('₹', input, saveBtn);
   priceTd.appendChild(wrap);
   tr.appendChild(priceTd);
+
+  // For the bills: HSN code and GST rate (blank = worked out from the name).
+  const taxTd = document.createElement('td');
+  const taxWrap = document.createElement('div');
+  taxWrap.className = 'rate-tax';
+  const hsn = document.createElement('input');
+  hsn.className = 'rate-hsn';
+  hsn.inputMode = 'numeric';
+  hsn.maxLength = 8;
+  hsn.setAttribute('aria-label', `HSN code for ${rate.name}`);
+  const gstRate = document.createElement('select');
+  gstRate.className = 'rate-gst';
+  gstRate.setAttribute('aria-label', `GST rate for ${rate.name}`);
+  gstRate.append(new Option('auto', ''));
+  [0, 5, 12, 18, 28].forEach((n) => gstRate.append(new Option(`${n}%`, String(n))));
+  const saveTax = async () => {
+    try {
+      await saveRate(rate.id, { hsn: hsn.value.trim(), gst_rate: gstRate.value });
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+  hsn.addEventListener('change', saveTax);
+  gstRate.addEventListener('change', saveTax);
+  taxWrap.append(hsn, gstRate);
+  taxTd.appendChild(taxWrap);
+  tr.appendChild(taxTd);
 
   const actionTd = document.createElement('td');
   const delBtn = document.createElement('button');

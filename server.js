@@ -33,6 +33,8 @@ const adminContentRouter = require('./routes/admin-content');
 const areas = require('./lib/areas');
 const timeline = require('./lib/timeline');
 const documents = require('./lib/documents');
+const taxDocs = require('./lib/tax-docs');
+const gst = require('./lib/gst');
 const schedules = require('./lib/schedules');
 const dispatch = require('./lib/dispatch');
 const siteStats = require('./lib/site-stats');
@@ -225,6 +227,7 @@ app.use('/api/admin', require('./lib/activity').middleware);
 app.use('/api/admin', adminRouter);
 app.use('/api/admin', adminContentRouter); // photos, lots for sale, enquiries
 app.use('/api/admin', require('./routes/admin-workers')); // workers, attendance, pay
+app.use('/api/admin', require('./routes/admin-tax')); // bills and GST papers
 app.use('/api/staff', require('./routes/staff'));
 app.use('/api/lots', express.urlencoded({ extended: false }), lotsRouter);
 app.use('/api/customer', customerRouter);
@@ -536,6 +539,22 @@ app.get('/quote/:token/receipt', async (req, res, next) => {
     const details = (await dispatch.customerView([request.id])).get(request.id);
     if (!details || !details.items) return notFound(req, res);
     res.render('receipt', { r: { ...request, ...extra, pickup: details } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// The seller's bills from the private quote link: the purchase voucher and,
+// for a seller with a GSTIN, the details for their GST invoice to us.
+app.get('/quote/:token/papers/:kind', async (req, res, next) => {
+  res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  if (!['pv', 'sd'].includes(req.params.kind)) return notFound(req, res);
+  try {
+    const request = await quotes.findByToken(req.params.token);
+    if (!request) return notFound(req, res);
+    const out = await taxDocs.pickupPaper(request.id, req.params.kind);
+    if (out.error) return notFound(req, res);
+    res.render('tax-doc', { d: out.paper, inWords: gst.inWords });
   } catch (err) {
     next(err);
   }

@@ -111,6 +111,7 @@
       <div class="nav-group-tabs">
         <button class="tab-btn" data-tab="money" data-title="Money">Money <span class="tab-count" id="bankToPayCount" hidden></span></button>
         <button class="tab-btn" data-tab="workers" data-title="Workers">Workers</button>
+        <button class="tab-btn" data-tab="bills" data-title="Bills and GST">Bills <span class="tab-long">&amp; GST</span></button>
       </div>
     </div>
     <div class="nav-group" data-group="more">
@@ -303,10 +304,10 @@
       <div class="table-wrap">
         <table class="admin-table" id="ratesTable">
           <thead>
-            <tr><th>Category</th><th>Group</th><th>Unit</th><th>Price (₹)</th><th></th></tr>
+            <tr><th>Category</th><th>Group</th><th>Unit</th><th>Price (₹)</th><th title="For the bills: HSN code and GST rate">HSN · GST</th><th></th></tr>
           </thead>
           <tbody id="ratesBody">
-            <tr><td colspan="5" class="table-empty">Loading rates…</td></tr>
+            <tr><td colspan="6" class="table-empty">Loading rates…</td></tr>
           </tbody>
         </table>
       </div>
@@ -554,8 +555,9 @@
         <p class="admin-card-hint">Shown on the Legal Info, Terms, Grievance and Recycling Partners pages. Only what you fill in is shown; nothing is made up. Use your real registered details.</p>
         <p class="legal-missing" id="legalMissing" hidden></p>
         <div class="lot-form-grid">
-          <label>Legal entity name <input type="text" name="entityName" maxlength="150" placeholder="e.g. ABC Traders (Proprietor: …)"></label>
+          <label>Legal entity name <input type="text" name="entityName" maxlength="150" placeholder="e.g. ABC Recycling LLP"></label>
           <label>GSTIN <input type="text" name="gstin" maxlength="15" autocapitalize="characters" placeholder="07ABCDE1234F1Z5"></label>
+          <label>Address on bills (registered office) <input type="text" name="address" maxlength="300" placeholder="Leave blank to use the shop address"></label>
           <label>Udyam registration <input type="text" name="udyam" maxlength="30" autocapitalize="characters" placeholder="UDYAM-DL-01-0000000"></label>
           <label>DPIIT recognition no. (if any) <input type="text" name="dpiit" maxlength="30" autocapitalize="characters"></label>
           <label>Bank transfers paid within (working days) <input type="number" name="bankDays" min="1" max="30" step="1" placeholder="e.g. 2"></label>
@@ -642,6 +644,47 @@
           <tbody id="settleBody"><tr><td colspan="6" class="table-empty">Loading…</td></tr></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- Bills and GST: every paper made, the month's totals, sales invoices -->
+    <section class="tab-panel" id="tab-bills">
+      <div class="panel-head">
+        <h2>Bills and GST</h2>
+      </div>
+      <p class="legal-missing" id="billsDraft" hidden>Bills are DRAFTS until our legal name and GSTIN are filled in (Team → Legal details). Drafts get no number.</p>
+      <p class="admin-card-hint">Every pickup gets a purchase voucher once it's paid. A seller without a GSTIN selling metal: we pay the GST under reverse charge (self-invoice and payment voucher). A seller with a GSTIN: they give us their GST invoice. Open them from the pickup's papers. Our CA should check the formats and GST rates before these are used.</p>
+      <div class="bills-month">
+        <label>Month <input type="month" id="billsMonth"></label>
+      </div>
+      <div class="stat-tiles" id="billsTiles"></div>
+      <div class="table-wrap">
+        <table class="admin-table" id="billsTable">
+          <thead><tr><th>Date</th><th>Paper</th><th>Number</th><th>Party</th><th>Amount</th><th></th></tr></thead>
+          <tbody id="billsBody"><tr><td colspan="6" class="table-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+
+      <form class="admin-card" id="saleForm" novalidate>
+        <h3>New sales invoice</h3>
+        <p class="admin-card-hint">For scrap we sell to a recycler or dealer. Adds 1% TCS on the total (untick if the buyer has given a declaration that it doesn't apply). For goods over ₹50,000 being moved, make the e-way bill on the GST portal first and enter its number here.</p>
+        <div class="lot-form-grid">
+          <label>Buyer (business name) <input type="text" name="name" maxlength="150" required></label>
+          <label>Buyer's GSTIN <input type="text" name="gstin" maxlength="15" autocapitalize="characters" placeholder="Leave blank if not registered"></label>
+          <label>Address <input type="text" name="address" maxlength="300" required></label>
+          <label>State (if no GSTIN) <select name="state"></select></label>
+          <label>Phone <input type="tel" name="phone" maxlength="20"></label>
+          <label>Vehicle number <input type="text" name="vehicle" maxlength="20" autocapitalize="characters" placeholder="DL01AB1234"></label>
+          <label>E-way bill number <input type="text" name="ewayBill" maxlength="20"></label>
+          <label>Note <input type="text" name="note" maxlength="300"></label>
+        </div>
+        <h4>Items</h4>
+        <div id="saleItems" class="sale-items"></div>
+        <button type="button" class="add-line-btn" id="addSaleItem">+ Add an item</button>
+        <label class="check-row"><input type="checkbox" name="tcs" checked> Add 1% TCS (section 206C(1))</label>
+        <p class="admin-card-hint" id="saleTotal"></p>
+        <div id="saleAlert" class="form-alert" hidden></div>
+        <div class="admin-card-actions"><button type="submit" class="btn btn-accent">Make Invoice</button></div>
+      </form>
     </section>
 
     <!-- Photos tab: real photos for the home page, and client logos -->
@@ -870,6 +913,7 @@
 <script src="/js/admin/staff.js"></script>
 <script src="/js/admin/schedule.js"></script>
 <script src="/js/admin/money.js"></script>
+<script src="/js/admin/bills.js"></script>
 <script src="/js/admin/board.js"></script>
 <script src="/js/admin/ratings.js"></script>
 <script src="/js/admin/team.js"></script>

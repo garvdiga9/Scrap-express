@@ -19,6 +19,7 @@ const siteStats = require('../lib/site-stats');
 const siteImages = require('../lib/site-images');
 const lots = require('../lib/lots');
 const documents = require('../lib/documents');
+const gst = require('../lib/gst');
 const dispatch = require('../lib/dispatch');
 
 const ALLOWED_STATUSES = ['pending', 'confirmed', 'completed', 'cancelled'];
@@ -526,7 +527,8 @@ router.get('/rates', requireAdmin, async (req, res) => {
       rates.lastUpdated(),
     ]);
     res.set('X-Rates-Updated', lastUpdated ? lastUpdated.toISOString() : '');
-    res.json(rows);
+    // The HSN code and GST rate the bills use when none is set.
+    res.json(rows.map((row) => ({ ...row, tax_guess: gst.guessHsn(row.name) })));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to load rates' });
@@ -561,8 +563,10 @@ router.post('/rates', requireAdmin, approval('rate.add', async (req, res) => {
 
 router.put('/rates/:id', requireAdmin, approval('rate.change', async (req, res) => {
   const {
-    name, unit, price, icon, category,
+    name, unit, price, icon, category, hsn, gst_rate: gstRate,
   } = req.body;
+  const taxError = gst.rateTaxError(req.body);
+  if (taxError) return res.status(400).json({ error: taxError });
   if (price != null && (price === '' || Number.isNaN(Number(price)) || Number(price) < 0)) {
     return res.status(400).json({ error: 'Please enter a valid price.' });
   }
@@ -578,10 +582,12 @@ router.put('/rates/:id', requireAdmin, approval('rate.change', async (req, res) 
            price = COALESCE($3, price),
            icon = COALESCE($4, icon),
            category = COALESCE($5, category),
+           hsn = CASE WHEN $7::text IS NULL THEN hsn ELSE NULLIF($7::text, '') END,
+           gst_rate = CASE WHEN $8::text IS NULL THEN gst_rate ELSE NULLIF($8::text, '')::numeric END,
            updated_at = NOW()
        WHERE id = $6
        RETURNING *`,
-      [name, unit, price, icon, category, req.params.id]
+      [name, unit, price, icon, category, req.params.id, hsn == null ? null : String(hsn), gstRate == null ? null : String(gstRate)]
     );
     if (!rows[0]) return res.status(404).json({ error: 'Not found' });
     res.json(rows[0]);

@@ -5,6 +5,7 @@ const live = require('../lib/live');
 const documents = require('../lib/documents');
 const dispatch = require('../lib/dispatch');
 const notify = require('../lib/notify');
+const push = require('../lib/push');
 const ratings = require('../lib/ratings');
 const { mountPushRoutes } = require('./push');
 
@@ -141,6 +142,41 @@ router.get('/:token/documents/:id', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Could not download the file.' });
+  }
+});
+
+// POST /api/quote/:token/seller-invoice (file) — a seller with a GSTIN
+// uploads their signed GST invoice to us, once the pickup is paid.
+router.post('/:token/seller-invoice', async (req, res, next) => {
+  try {
+    const request = await quotes.findByToken(req.params.token);
+    if (!request) return res.status(404).json({ error: 'Not found' });
+    if (request.status !== 'completed' || !request.gstin) {
+      return res.status(409).json({ error: 'This is only needed for a GST-registered seller, after the pickup is paid.' });
+    }
+    const existing = await documents.listFor('pickup', [request.id]);
+    if (existing.filter((d) => d.kind === 'seller_invoice').length >= 3) {
+      return res.status(409).json({ error: 'We already have your invoice. Please call us if it needs to be changed.' });
+    }
+    req.quoteRequest = request;
+    return next();
+  } catch (err) {
+    return next(err);
+  }
+}, documents.acceptDocument, async (req, res) => {
+  try {
+    const doc = await documents.add('pickup', req.quoteRequest.id, 'seller_invoice', req.document);
+    res.status(201).json({ id: doc.id });
+    live.requestChanged(null, req.params.token);
+    push.quietly(push.notifyAdmins({
+      title: `Seller's GST invoice uploaded for #${req.quoteRequest.id}`,
+      body: req.quoteRequest.company_name || 'A seller uploaded their GST invoice.',
+      url: '/admin.html#/requests',
+    }));
+  } catch (err) {
+    console.error(err);
+    await documents.removeFiles([req.document.fileName]).catch(() => {});
+    res.status(500).json({ error: 'Could not save the file. Please try again.' });
   }
 });
 

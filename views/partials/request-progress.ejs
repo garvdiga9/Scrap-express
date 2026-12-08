@@ -1,9 +1,11 @@
 <%# A request's progress steps and its papers (weighbridge slip, GST invoice),
     in My Account and on the private quote link. Locals: timeline (from
     lib/timeline.js), docs, docBase (download address prefix), pickup (weight
-    and schedule, from lib/dispatch.js customerView). %>
+    and schedule, from lib/dispatch.js customerView), and for a paid pickup
+    papersBase (/quote/<token>/papers/), registered (seller has a GSTIN) and
+    uploadUrl (where a registered seller uploads their GST invoice). %>
 <% const fmtStep = (d) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }); %>
-<% const docLabels = { weight_slip: 'Weighbridge slip', invoice: 'GST invoice', other: 'Document' }; %>
+<% const docLabels = { weight_slip: 'Weighbridge slip', invoice: 'GST invoice', other: 'Document', seller_invoice: 'Your GST invoice to us' }; %>
 <% if (locals.timeline && timeline.length) { %>
   <ol class="request-timeline" aria-label="Progress">
     <% timeline.forEach((step) => { %>
@@ -47,5 +49,29 @@
         </a></li>
       <% }) %>
     </ul>
+  </div>
+<% } %>
+<% if (locals.papersBase && locals.status === 'completed' && locals.pickup && pickup.items && pickup.items.length) { %>
+  <div class="request-docs request-bills">
+    <strong>Bills</strong>
+    <ul>
+      <li><a href="<%= papersBase %>pv" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg> Purchase voucher
+      </a></li>
+      <% if (locals.registered) { %>
+      <li><a href="<%= papersBase %>sd" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="#icon-paper"/></svg> Details for your GST invoice to us
+      </a></li>
+      <% } %>
+    </ul>
+    <% if (locals.registered && locals.uploadUrl && !(locals.docs || []).some((d) => d.kind === 'seller_invoice')) { %>
+    <form class="seller-invoice-form" data-url="<%= uploadUrl %>">
+      <label>Upload your signed GST invoice (PDF or photo)
+        <input type="file" name="file" accept="application/pdf,image/jpeg,image/png,image/webp" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm">Upload</button>
+      <p class="form-alert error" hidden></p>
+    </form>
+    <% } %>
   </div>
 <% } %>

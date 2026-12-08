@@ -39,6 +39,36 @@ window.SEQuote = (() => {
       }
     });
 
+    // A GST-registered seller uploading their signed GST invoice to us.
+    container.addEventListener('submit', async (e) => {
+      const form = e.target.closest('.seller-invoice-form');
+      if (!form) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const alertBox = form.querySelector('.form-alert');
+      const button = form.querySelector('button[type="submit"]');
+      const input = form.querySelector('input[type="file"]');
+      alertBox.hidden = true;
+      if (!input.files[0]) {
+        alertBox.textContent = 'Please choose the file.';
+        alertBox.hidden = false;
+        return;
+      }
+      const body = new FormData();
+      body.append('file', input.files[0]);
+      button.disabled = true;
+      try {
+        const res = await fetch(form.dataset.url, { method: 'POST', body });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'The upload could not be completed.');
+        await refreshOrReload();
+      } catch (err) {
+        alertBox.textContent = err.message;
+        alertBox.hidden = false;
+        button.disabled = false;
+      }
+    });
+
     // Rating a finished pickup.
     container.addEventListener('submit', async (e) => {
       const form = e.target.closest('.rating-form');

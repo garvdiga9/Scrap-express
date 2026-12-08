@@ -657,3 +657,39 @@ CREATE TABLE IF NOT EXISTS pending_changes (
   created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS pending_changes_status_idx ON pending_changes (status, created_at);
+
+-- Bills and GST papers (lib/tax-docs.js, lib/gst.js). Each material has an
+-- HSN code and GST rate (Admin → Rates); blank means "work it out from the
+-- name" (lib/gst.js guessHsn).
+ALTER TABLE scrap_categories ADD COLUMN IF NOT EXISTS hsn VARCHAR(8);
+ALTER TABLE scrap_categories ADD COLUMN IF NOT EXISTS gst_rate NUMERIC(4,2);
+
+-- Numbered papers: pv = purchase voucher, si = reverse-charge self-invoice,
+-- rv = reverse-charge payment voucher, inv = our sales tax invoice. Numbers
+-- run per financial year (PV/2026-27/0001) and are only given once our
+-- GSTIN is filled in; until then sales invoices are kept as drafts (no
+-- number). data is the paper exactly as issued, so later edits elsewhere
+-- never change an issued paper. A mistake is fixed by cancelling and issuing
+-- a new one (the number is never reused).
+CREATE TABLE IF NOT EXISTS tax_documents (
+  id SERIAL PRIMARY KEY,
+  kind VARCHAR(4) NOT NULL CHECK (kind IN ('pv', 'si', 'rv', 'inv')),
+  fy VARCHAR(7) NOT NULL,
+  seq INT,
+  number VARCHAR(30) UNIQUE,
+  request_id INT REFERENCES pickup_requests(id) ON DELETE SET NULL,
+  data JSONB NOT NULL,
+  issued_by VARCHAR(150),
+  cancelled_at TIMESTAMP,
+  cancel_reason VARCHAR(300),
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  UNIQUE (kind, fy, seq)
+);
+CREATE INDEX IF NOT EXISTS tax_documents_request_idx ON tax_documents (request_id, kind);
+CREATE INDEX IF NOT EXISTS tax_documents_kind_idx ON tax_documents (kind, created_at DESC);
+
+-- The seller's own GST invoice (sellers with a GSTIN), uploaded from their
+-- private quote link or by the office.
+ALTER TABLE request_documents DROP CONSTRAINT IF EXISTS request_documents_kind_check;
+ALTER TABLE request_documents ADD CONSTRAINT request_documents_kind_check
+  CHECK (kind IN ('weight_slip', 'invoice', 'other', 'weigh_photo', 'seller_invoice'));
