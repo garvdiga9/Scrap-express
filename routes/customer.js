@@ -146,9 +146,10 @@ router.post('/delete', requireCustomer, async (req, res) => {
     return res.status(401).json({ error: 'Please confirm by signing in again.' });
   }
   try {
-    const uid = await customers.getFirebaseUid(req.session.customerId);
-    if (!uid || uid !== decoded.uid) {
-      return res.status(403).json({ error: 'Please sign in with the same Google account you use for Scrap Express.' });
+    // Either way of logging in can confirm: Google, or the mobile number (OTP).
+    const ways = await customers.signIns(req.session.customerId);
+    if (!ways || ![ways.firebase_uid, ways.phone_uid].includes(decoded.uid)) {
+      return res.status(403).json({ error: 'Please confirm with the same Google account or mobile number you log in with.' });
     }
     if (Date.now() / 1000 - decoded.auth_time > FRESH_SIGN_IN_SECONDS) {
       return res.status(401).json({ error: 'Please confirm by signing in again.' });
@@ -160,6 +161,31 @@ router.post('/delete', requireCustomer, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Could not delete your account. Please try again or contact us.' });
+  }
+});
+
+// POST /api/customer/link-phone { idToken } — add a mobile number to this
+// account (proven by a fresh OTP), so the customer can also log in with it.
+router.post('/link-phone', requireCustomer, async (req, res) => {
+  if (!firebase.phoneEnabled) return res.status(503).json({ error: 'Mobile number login is not available yet.' });
+  let decoded;
+  try {
+    decoded = await firebase.verifyIdToken(String(req.body.idToken || ''));
+  } catch (err) {
+    return res.status(401).json({ error: 'The OTP could not be checked. Please try again.' });
+  }
+  if (!decoded.phone_number || Date.now() / 1000 - decoded.auth_time > FRESH_SIGN_IN_SECONDS) {
+    return res.status(401).json({ error: 'Please confirm the mobile number with a new OTP.' });
+  }
+  try {
+    const result = await customers.linkPhone(req.session.customerId, decoded);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json({ ok: true, phone: result.phone });
+    live.publishToCustomer(req.session.customerId);
+    live.publish('customers');
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not add the mobile number. Please try again.' });
   }
 });
 

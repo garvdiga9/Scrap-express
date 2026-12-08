@@ -720,3 +720,12 @@ CREATE TABLE IF NOT EXISTS whatsapp_messages (
 );
 CREATE INDEX IF NOT EXISTS idx_whatsapp_messages_created ON whatsapp_messages(created_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_whatsapp_messages_wa_id ON whatsapp_messages(wa_id) WHERE wa_id IS NOT NULL;
+
+-- Phone OTP login. A customer who logs in with Google can add their mobile
+-- number (proven by OTP); its separate Firebase sign-in is kept here so
+-- either way of logging in opens the same account. sign_in_provider is how
+-- the main sign-in works ('google.com' or 'phone'), so the account page asks
+-- for the right confirmation before deleting.
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone_uid VARCHAR(128);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_customers_phone_uid ON customers(phone_uid) WHERE phone_uid IS NOT NULL;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS sign_in_provider VARCHAR(20);

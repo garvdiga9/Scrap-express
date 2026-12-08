@@ -633,6 +633,7 @@ app.get('/account', async (req, res) => {
       requests,
       readyDates: readyDateRange(),
       firebaseConfig: firebase.clientConfig,
+      phoneLoginEnabled: firebase.phoneEnabled,
     });
   } catch (err) {
     console.error(err);

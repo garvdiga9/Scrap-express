@@ -26,7 +26,7 @@ module.exports = [
     },
   },
   {
-    files: ['public/js/login.js', 'public/js/account-delete.js'],
+    files: ['public/js/login.js', 'public/js/account-delete.js', 'public/js/account-phone.js', 'public/js/phone-otp.js'],
     languageOptions: { sourceType: 'module' },
   },
   {

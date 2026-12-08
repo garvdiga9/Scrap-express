@@ -1,0 +1,30 @@
+<%# Mobile number + OTP, driven by public/js/phone-otp.js (Firebase phone
+    sign-in). Locals: prefix (unique ids), verifyLabel, sendLabel (optional),
+    phoneLabel (optional). %>
+<div class="phone-otp" data-otp data-verify-label="<%= verifyLabel %>">
+  <div class="form-alert" data-otp-alert hidden></div>
+  <form data-otp-phone method="post" novalidate>
+    <div class="form-group">
+      <label for="<%= prefix %>Phone"><%= locals.phoneLabel || 'Mobile Number' %></label>
+      <div class="phone-input">
+        <span class="phone-prefix">+91</span>
+        <input type="tel" id="<%= prefix %>Phone" data-otp-number inputmode="numeric" maxlength="10" placeholder="98765 43210" autocomplete="tel-national">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-accent btn-lg btn-block" data-otp-send><%= locals.sendLabel || 'Send OTP' %></button>
+  </form>
+  <form data-otp-code method="post" novalidate hidden>
+    <p class="otp-sent">We sent a 6-digit code to <strong data-otp-label></strong>.
+      <button type="button" class="link-btn" data-otp-change>Change number</button></p>
+    <div class="form-group">
+      <label for="<%= prefix %>Code">Enter OTP</label>
+      <input type="text" id="<%= prefix %>Code" data-otp-input inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">
+    </div>
+    <button type="submit" class="btn btn-accent btn-lg btn-block" data-otp-verify><%= verifyLabel %></button>
+    <p class="otp-resend">
+      <span data-otp-wait hidden>You can ask for a new code in <span data-otp-seconds>30</span> seconds.</span>
+      <button type="button" class="link-btn" data-otp-resend hidden>Send a new code</button>
+    </p>
+  </form>
+  <div id="<%= prefix %>Recaptcha"></div>
+</div>

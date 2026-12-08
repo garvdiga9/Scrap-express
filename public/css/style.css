@@ -2237,3 +2237,12 @@ main[tabindex="-1"]:focus { outline: none; }
 .approval-note { font-size: 14px; color: var(--color-text-light); }
 .approval-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .approval-actions input { flex: 1 1 240px; min-height: 38px; }
+
+/* Phone OTP (views/partials/phone-otp.ejs) */
+.phone-otp { display: flex; flex-direction: column; gap: 12px; }
+.phone-otp form { display: flex; flex-direction: column; gap: 12px; }
+.phone-otp form[hidden] { display: none; }
+.otp-resend { font-size: 13.5px; color: var(--color-text-light); margin: 0; text-align: center; }
+.phone-link-card .phone-otp { margin-top: 14px; max-width: 420px; }
+.otp-confirm-note { margin: 12px 0 4px; font-size: 14px; }
+#deleteOtp .phone-otp { max-width: 420px; }

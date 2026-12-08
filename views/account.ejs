@@ -2,6 +2,8 @@
 <%- include('partials/sprite') %>
 <%- include('partials/header') %>
 <% const c = customer; %>
+<%# Logged in with a mobile number (OTP) rather than Google. %>
+<% const viaPhone = c.sign_in_provider === 'phone' || (!c.sign_in_provider && c.verified_phone && !c.phone_linked); %>
 <% const fmtDate = (d) => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }); %>
 
 <main id="top" tabindex="-1">
@@ -150,6 +152,20 @@
         </section>
       </div>
 
+      <% if (locals.phoneLoginEnabled && !viaPhone) { %>
+      <section class="account-card phone-link-card" id="phoneLinkCard" data-config="<%= JSON.stringify(firebaseConfig) %>">
+        <div>
+          <h2>Log In With Your Mobile Number</h2>
+          <% if (c.phone_linked) { %>
+            <p>You can also log in with <strong><%= c.verified_phone %></strong> using an OTP. Both ways open this same account.</p>
+          <% } else { %>
+            <p>Add your mobile number to log in with an OTP as well as Google. Both ways open this same account, and requests you made with this number before will show here too.</p>
+            <%- include('partials/phone-otp', { prefix: 'link', verifyLabel: 'Verify & Add Number' }) %>
+          <% } %>
+        </div>
+      </section>
+      <% } %>
+
       <section class="account-card">
         <div>
           <h2>Your Data</h2>
@@ -163,8 +179,14 @@
           <h2>Delete Account</h2>
           <p>Permanently deletes your account, saved details, and the photos and videos you sent us. Records of past requests are kept for tax purposes. <a href="/delete-account">Details</a></p>
           <div id="deleteAlert" class="form-alert error" hidden></div>
+          <% if (viaPhone && locals.phoneLoginEnabled) { %>
+            <div id="deleteOtp" hidden>
+              <p class="otp-confirm-note">To confirm, enter the mobile number you log in with and the OTP we send to it.</p>
+              <%- include('partials/phone-otp', { prefix: 'del', verifyLabel: 'Confirm & Delete' }) %>
+            </div>
+          <% } %>
         </div>
-        <button type="button" class="btn btn-danger" id="deleteAccountBtn"
+        <button type="button" class="btn btn-danger" id="deleteAccountBtn" data-mode="<%= viaPhone ? 'phone' : 'google' %>"
                 data-config="<%= JSON.stringify(firebaseConfig) %>">Delete My Account</button>
       </section>
     </div>
@@ -174,4 +196,5 @@
 
 <script src="/js/account.js"></script>
 <script type="module" src="/js/account-delete.js"></script>
+<% if (locals.phoneLoginEnabled && !viaPhone && !c.phone_linked) { %><script type="module" src="/js/account-phone.js"></script><% } %>
 <%- include('partials/footer') %>
