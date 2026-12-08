@@ -55,6 +55,7 @@ function showApp(name) {
   app.hidden = false;
   sendSaved();
   document.getElementById('staffHello').textContent = name;
+  document.getElementById('staffName').textContent = name;
   load();
   window.SELive.on('requests', () => load(true));
   window.SELive.start();
@@ -217,6 +218,7 @@ function applyLocally(pickupId, change) {
 
 function drawCached() {
   if (!cached) return;
+  drawToday(cached.data);
   drawTodo(cached.data.todo);
   draw('mineList', cached.data.mine, 'You have no pickups right now.');
   draw('availableList', cached.data.available, 'No pickups waiting right now.');
@@ -450,7 +452,7 @@ function card(pickup) {
   const actions = el('div', 'staff-actions');
 
   if (!pickup.mine) {
-    actions.appendChild(button("I'll Take It", 'btn-accent btn-block', (b) => act(b, () => post('claim'))));
+    actions.appendChild(button("I'll Take It", 'btn-accent btn-block', async (b) => { await act(b, () => post('claim')); if (!alertBox.textContent) window.SEStaffNav.show('mine'); }));
     box.appendChild(actions);
     return box;
   }
@@ -521,6 +523,37 @@ function drawTodo(todo) {
   box.hidden = !list.children.length;
 }
 
+// Today: the counts, the badges on the bottom menu, and the next pickup.
+function setBadge(id, n) {
+  const badge = document.getElementById(id);
+  badge.textContent = n > 9 ? '9+' : String(n);
+  badge.hidden = !n;
+}
+function drawToday(data) {
+  setBadge('mineCount', data.mine.length);
+  setBadge('availableCount', data.available.length);
+  document.getElementById('tileMine').textContent = data.mine.length;
+  document.getElementById('tileAvailable').textContent = data.available.length;
+  document.getElementById('tileDone').textContent = data.done.length;
+  const box = document.getElementById('staffNext');
+  box.innerHTML = '';
+  const next = data.mine[0];
+  if (next) {
+    box.append(el('span', 'staff-next-label', 'Next pickup'));
+    const head = el('div', 'staff-card-head');
+    head.append(el('strong', null, next.company), el('span', `status-badge status-${next.status}`, STATUS_LABELS[next.status] || next.status));
+    box.append(head);
+    if (next.slot) box.append(el('p', 'staff-slot', next.slot.label));
+    if (next.address) box.append(el('p', 'staff-next-address', next.address));
+    const open = button('Open', 'btn-accent btn-block', () => window.SEStaffNav.show('mine'));
+    box.append(open);
+  } else if (data.available.length) {
+    box.append(el('span', 'staff-next-label', 'No pickup with you right now'));
+    box.append(button('See waiting pickups', 'btn-accent btn-block', () => window.SEStaffNav.show('available')));
+  }
+  box.hidden = !box.children.length;
+}
+
 async function load(background = false) {
   try {
     // Saved updates go first, so the list comes back with them applied.
@@ -530,11 +563,10 @@ async function load(background = false) {
     try { localStorage.setItem(LIST_KEY, JSON.stringify(cached)); } catch (err) { /* full */ }
     showOutbox();
     drawTodo(data.todo);
-    draw('mineList', data.mine, 'You have no pickups right now. Take one from the list below.');
+    draw('mineList', data.mine, 'You have no pickups right now. Take one from Available.');
     draw('availableList', data.available, 'No pickups waiting right now.');
     draw('doneList', data.done, 'Nothing finished in the last 7 days.');
-    document.getElementById('mineCount').textContent = data.mine.length || '';
-    document.getElementById('availableCount').textContent = data.available.length || '';
+    drawToday(data);
   } catch (err) {
     if (window.SEOutbox.isOffline(err) && cached) {
       drawCached();
