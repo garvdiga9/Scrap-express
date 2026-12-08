@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily website backup to S3 (02:30 India time)
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 Asia/Kolkata
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

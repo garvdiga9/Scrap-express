@@ -1,0 +1,14 @@
+# HTTPS in front of the site. SITE_DOMAIN comes from /etc/caddy/caddy.env,
+# e.g. "scrapdilli.com, www.scrapdilli.com" (or a test address, see
+# docs/AWS-MOVE.md). Caddy gets and renews the free certificate by itself.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+	# Visitor log, sent to CloudWatch and kept 180 days (CERT-In).
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 50MiB
+			roll_keep 10
+		}
+	}
+}

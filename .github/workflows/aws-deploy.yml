@@ -1,0 +1,77 @@
+# Puts the site on the AWS server (EC2, Mumbai). It runs only when started by
+# hand (GitHub → Actions → "Deploy to AWS" → Run workflow), so Render keeps
+# working untouched until the move is finished (see docs/AWS-MOVE.md).
+# Once AWS is the live host, add "push: branches: [main]" under "on:" to
+# deploy every change automatically.
+#
+# No passwords or keys are stored in GitHub: it signs in to AWS with a
+# short-lived token (OIDC) for one role that can only upload releases and
+# start the update on the server. Three variables in GitHub → Settings →
+# Secrets and variables → Actions → Variables:
+#   AWS_DEPLOY_ROLE_ARN  the role GitHub uses, e.g. arn:aws:iam::123456789012:role/github-deploy
+#   AWS_BUCKET           the S3 bucket for releases and backups
+#   AWS_INSTANCE_ID      the server, e.g. i-0abc123...
+name: Deploy to AWS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      AWS_REGION: ap-south-1
+      BUCKET: ${{ vars.AWS_BUCKET }}
+      INSTANCE: ${{ vars.AWS_INSTANCE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Package the code
+        run: git archive --format=tar.gz -o release.tgz HEAD
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+
+      - name: Upload to S3
+        run: aws s3 cp release.tgz "s3://$BUCKET/releases/$GITHUB_SHA.tgz" --only-show-errors
+
+      - name: Install on the server
+        run: |
+          set -euo pipefail
+          params=$(jq -n --arg b "$BUCKET" --arg s "$GITHUB_SHA" '{commands: [
+            "set -eu",
+            "tmp=$(mktemp -d)",
+            "aws s3 cp s3://\($b)/releases/\($s).tgz $tmp/release.tgz --only-show-errors",
+            "mkdir $tmp/src && tar xzf $tmp/release.tgz -C $tmp/src",
+            "bash $tmp/src/deploy/aws/update.sh $tmp/release.tgz \($s)",
+            "rm -rf $tmp"
+          ]}')
+          id=$(aws ssm send-command --instance-ids "$INSTANCE" \
+            --document-name AWS-RunShellScript --timeout-seconds 1200 \
+            --comment "Deploy ${GITHUB_SHA::7}" --parameters "$params" \
+            --query Command.CommandId --output text)
+          echo "Command $id sent; waiting for the server..."
+          status=Pending
+          for _ in $(seq 1 120); do
+            sleep 10
+            status=$(aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Pending|InProgress|Delayed) continue ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE" \
+            --query StandardOutputContent --output text || true
+          aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE" \
+            --query StandardErrorContent --output text >&2 || true
+          echo "Result: $status"
+          [ "$status" = Success ]

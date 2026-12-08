@@ -1,0 +1,29 @@
+[Unit]
+Description=Website (Node.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=website
+Group=website
+WorkingDirectory=/opt/website/current
+EnvironmentFile=/etc/website.env
+Environment=NODE_ENV=production
+# Sets up any new tables and default rates first, same as "npm run start:prod".
+ExecStartPre=/usr/local/bin/node db/migrate.js
+ExecStartPre=/usr/local/bin/node db/seed.js
+ExecStart=/usr/local/bin/node server.js
+Restart=always
+RestartSec=5
+TimeoutStartSec=180
+StandardOutput=append:/var/log/website/app.log
+StandardError=append:/var/log/website/app.log
+# The site can only write to the photos folder.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/data/uploads
+
+[Install]
+WantedBy=multi-user.target

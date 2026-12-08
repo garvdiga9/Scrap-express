@@ -12,8 +12,8 @@ const ROOT = path.join(__dirname, '..');
 const PORT = process.env.TEST_PORT || '3999';
 const BASE = `http://localhost:${PORT}`;
 
-if (/render\.com|onrender/.test(process.env.DATABASE_URL || '')) {
-  console.error('Refusing to run: DATABASE_URL points at Render. Tests must use a local or test database.');
+if (/render\.com|onrender|rds\.amazonaws\.com/.test(process.env.DATABASE_URL || '')) {
+  console.error('Refusing to run: DATABASE_URL points at the live host (Render or AWS). Tests must use a local or test database.');
   process.exit(1);
 }
 

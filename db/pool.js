@@ -1,8 +1,10 @@
 require('dotenv').config();
 const { Pool } = require('pg');
+const { sslFromEnv } = require('./ssl');
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
+  ssl: sslFromEnv(),
   max: 10,
   // Give up instead of hanging: a stuck query or an unreachable database
   // must not tie up the site.

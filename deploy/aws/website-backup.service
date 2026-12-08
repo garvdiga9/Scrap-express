@@ -1,0 +1,15 @@
+[Unit]
+Description=Daily website backup to S3
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=website
+Group=website
+EnvironmentFile=/etc/website.env
+ExecStart=/usr/local/bin/website-backup
+StandardOutput=append:/var/log/website/app.log
+StandardError=append:/var/log/website/app.log
+PrivateTmp=true
+NoNewPrivileges=true
