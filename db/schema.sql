@@ -729,3 +729,62 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_whatsapp_messages_wa_id ON whatsapp_messag
 ALTER TABLE customers ADD COLUMN IF NOT EXISTS phone_uid VARCHAR(128);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_customers_phone_uid ON customers(phone_uid) WHERE phone_uid IS NOT NULL;
 ALTER TABLE customers ADD COLUMN IF NOT EXISTS sign_in_provider VARCHAR(20);
+
+-- A short line under a rate saying what it covers (shown on the rates pages).
+ALTER TABLE scrap_categories ADD COLUMN IF NOT EXISTS details VARCHAR(400);
+-- Old /rates/<slug> addresses of rates that were joined into another one;
+-- they forward to the rate that took them over.
+CREATE TABLE IF NOT EXISTS rate_slug_redirects (
+  old_slug VARCHAR(140) PRIMARY KEY,
+  category_id INT NOT NULL REFERENCES scrap_categories(id) ON DELETE CASCADE
+);
+
+-- One-time change of 2026-12-08 (runs once; marked done in app_settings):
+-- all iron is one rate, Iron (Loha) ₹32/kg, and all aluminium one rate,
+-- Aluminium ₹260/kg, each listing what it covers; Newspaper ₹25/kg and
+-- Cardboard / Cartons ₹15/kg. Joined rates' pages forward to the new one.
+DO $$
+DECLARE
+  keep_id INT;
+BEGIN
+  IF EXISTS (SELECT 1 FROM app_settings WHERE key = 'rates_merged_2026_12_08') THEN
+    RETURN;
+  END IF;
+
+  SELECT id INTO keep_id FROM scrap_categories
+    WHERE icon IN ('rebar', 'corrugated', 'pipe-fitting')
+    ORDER BY (icon = 'rebar') DESC, sort_order, id LIMIT 1;
+  IF keep_id IS NOT NULL THEN
+    INSERT INTO rate_slug_redirects (old_slug, category_id)
+      SELECT slug, keep_id FROM scrap_categories
+      WHERE icon IN ('rebar', 'corrugated', 'pipe-fitting') AND slug IS NOT NULL
+      ON CONFLICT (old_slug) DO UPDATE SET category_id = EXCLUDED.category_id;
+    DELETE FROM scrap_categories WHERE icon IN ('rebar', 'corrugated', 'pipe-fitting') AND id <> keep_id;
+    UPDATE scrap_categories SET name = 'Iron (Loha)', icon = 'rebar', category = 'iron-steel', price = 32,
+      details = 'Saria, angle, girder, channel, pipe, GI chadar (white loha), cast iron (CI), machine parts, almirahs, grills, and anything else made of iron.',
+      slug = NULL, updated_at = NOW()
+      WHERE id = keep_id;
+  END IF;
+
+  keep_id := NULL;
+  SELECT id INTO keep_id FROM scrap_categories
+    WHERE name ILIKE 'aluminium%' OR icon IN ('aluminium-pot', 'beam', 'gear')
+    ORDER BY (icon = 'aluminium-pot') DESC, sort_order, id LIMIT 1;
+  IF keep_id IS NOT NULL THEN
+    INSERT INTO rate_slug_redirects (old_slug, category_id)
+      SELECT slug, keep_id FROM scrap_categories
+      WHERE (name ILIKE 'aluminium%' OR icon IN ('aluminium-pot', 'beam', 'gear')) AND slug IS NOT NULL
+      ON CONFLICT (old_slug) DO UPDATE SET category_id = EXCLUDED.category_id;
+    DELETE FROM scrap_categories WHERE (name ILIKE 'aluminium%' OR icon IN ('aluminium-pot', 'beam', 'gear')) AND id <> keep_id;
+    UPDATE scrap_categories SET name = 'Aluminium', icon = 'aluminium-pot', category = 'non-ferrous', price = 260,
+      details = 'Utensils, sections (windows, doors, frames), motor parts, wire, sheets, cans, and anything else made of aluminium.',
+      slug = NULL, updated_at = NOW()
+      WHERE id = keep_id;
+  END IF;
+
+  UPDATE scrap_categories SET price = 25, updated_at = NOW() WHERE name = 'Newspaper';
+  UPDATE scrap_categories SET price = 15, updated_at = NOW() WHERE name ILIKE 'cardboard%';
+
+  INSERT INTO app_settings (key, value) VALUES ('rates_merged_2026_12_08', NOW()::text)
+    ON CONFLICT (key) DO NOTHING;
+END $$;

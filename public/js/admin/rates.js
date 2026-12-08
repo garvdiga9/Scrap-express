@@ -52,6 +52,8 @@ function renderRates(rates) {
     const tr = rows.get(String(rate.id)) || buildRateRow(rate);
     rows.delete(String(rate.id));
     tr.querySelector('.rate-name').textContent = rate.name;
+    const details = tr.querySelector('.rate-details-input');
+    if (document.activeElement !== details) details.value = rate.details || '';
     tr.querySelector('.rate-unit').textContent = rate.unit;
     const group = tr.querySelector('select');
     if (document.activeElement !== group) group.value = rate.category || 'other';
@@ -85,8 +87,25 @@ function buildRateRow(rate) {
   const tr = document.createElement('tr');
   tr.dataset.id = rate.id;
 
+  // The name, and a line saying what the rate covers (shown on the Rates page).
   const nameTd = document.createElement('td');
-  nameTd.className = 'rate-name';
+  nameTd.className = 'rate-name-cell';
+  const nameText = document.createElement('strong');
+  nameText.className = 'rate-name';
+  const details = document.createElement('textarea');
+  details.className = 'rate-details-input';
+  details.rows = 2;
+  details.maxLength = 400;
+  details.placeholder = 'What it covers (optional), e.g. "Saria, angle, pipe, and anything else made of iron."';
+  details.setAttribute('aria-label', `What ${rate.name} covers`);
+  details.addEventListener('change', async () => {
+    try {
+      await saveRate(rate.id, { details: details.value.trim() });
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+  nameTd.append(nameText, details);
   tr.appendChild(nameTd);
 
   const groupTd = document.createElement('td');

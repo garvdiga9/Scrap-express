@@ -675,3 +675,5 @@ body[data-role="manager"] .icon-btn:has(use[href="#icon-trash"]) { display: none
 .wa-reply { color: #1d4ed8; font-weight: 600; }
 .wa-attention td { background: #fff7ed; }
 .wa-msg { text-align: left; }
+.rate-name-cell .rate-name { display: block; }
+.rate-details-input { display: block; width: 100%; min-width: 200px; margin-top: 6px; font: inherit; font-size: 12.5px; padding: 6px 8px; border: 1px solid var(--color-border, #e2e8f0); border-radius: 6px; resize: vertical; }

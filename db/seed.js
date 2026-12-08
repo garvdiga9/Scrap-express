@@ -6,9 +6,9 @@ const { AREA_PAGES } = require('../data/areas');
 
 const defaultRates = [
   // Paper
-  ['Newspaper', 'kg', 12, 'newspaper', 1],
+  ['Newspaper', 'kg', 25, 'newspaper', 1],
   ['Books', 'kg', 10, 'book', 2],
-  ['Cardboard / Cartons', 'kg', 8, 'box', 3],
+  ['Cardboard / Cartons', 'kg', 15, 'box', 3],
   ['Crafts (Hardboard / Duplex)', 'kg', 6, 'hardboard', 4],
   // Plastic
   ['Plastic Pipe (PVC)', 'kg', 12, 'pipe', 5],
@@ -16,23 +16,18 @@ const defaultRates = [
   ['Plastic Sheet', 'kg', 10, 'plastic-roll', 7],
   ['Plastic Bottles (PET)', 'kg', 14, 'bottle', 8],
   ['Colourful Mixed Plastic', 'kg', 8, 'plastic-chunks', 9],
-  // Iron & steel
-  ['Iron / MS Scrap (Saria, Angle, Girder, Channel, Pipe)', 'kg', 24, 'rebar', 10],
-  ['GI Scrap / Loha Chadar (White Loha)', 'kg', 18, 'corrugated', 11],
-  ['Cast Iron (CI) Scrap', 'kg', 20, 'pipe-fitting', 12],
+  // Iron & steel: all iron is one rate
+  ['Iron (Loha)', 'kg', 32, 'rebar', 10, 'Saria, angle, girder, channel, pipe, GI chadar (white loha), cast iron (CI), machine parts, almirahs, grills, and anything else made of iron.'],
   ['S.S. Steel - 202', 'kg', 55, 'steel-plate', 13],
   ['S.S. Steel - 304', 'kg', 72, 'steel-plate', 14],
   // Copper & brass
   ['Copper (Pure - Pipe / Wire / Sheet / Pati)', 'kg', 620, 'copper-pipe', 15],
   ['Brass (Utensils / Parts)', 'kg', 320, 'brass-pot', 16],
-  // Aluminium
-  ['Aluminium Utensils', 'kg', 130, 'aluminium-pot', 17],
-  ['Aluminium Section', 'kg', 150, 'beam', 18],
-  ['Aluminium Motor Parts', 'kg', 140, 'gear', 19],
+  // Aluminium: all aluminium is one rate
+  ['Aluminium', 'kg', 260, 'aluminium-pot', 17, 'Utensils, sections (windows, doors, frames), motor parts, wire, sheets, cans, and anything else made of aluminium.'],
   // Wires
   ['Copper Wire (House / Factory PVC Fitting)', 'kg', 400, 'wire', 20],
   ['Copper Wire with Electronics (TV / Fridge / Washing Machine)', 'kg', 300, 'wire-appliance', 21],
-  ['Aluminium Wire', 'kg', 150, 'wire', 22],
   ['Net Wire', 'kg', 140, 'mesh', 23],
   ['AC Wire', 'kg', 210, 'thick-cable', 24],
   // Glass & batteries
@@ -66,12 +61,12 @@ async function seed() {
 
     const { rows: rateRows } = await client.query('SELECT COUNT(*)::int AS count FROM scrap_categories');
     if (rateRows[0].count === 0) {
-      for (const [name, unit, price, icon, sort] of defaultRates) {
+      for (const [name, unit, price, icon, sort, details = null] of defaultRates) {
         await client.query(
-          `INSERT INTO scrap_categories (name, unit, price, icon, sort_order)
-           VALUES ($1,$2,$3,$4,$5)
+          `INSERT INTO scrap_categories (name, unit, price, icon, sort_order, details)
+           VALUES ($1,$2,$3,$4,$5,$6)
            ON CONFLICT (name) DO NOTHING`,
-          [name, unit, price, icon, sort]
+          [name, unit, price, icon, sort, details]
         );
       }
       console.log('Default scrap rates inserted.');

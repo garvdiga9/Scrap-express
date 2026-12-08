@@ -46,6 +46,27 @@ test('the rates page explains what decides the final rate', async () => {
   assert.ok(html.includes('split AC fixed high on a wall'));
 });
 
+test('all iron and all aluminium are one rate each, saying what they cover', async () => {
+  const html = await (await fetch(`${BASE}/rates`)).text();
+  assert.ok(html.includes('Iron (Loha)'));
+  assert.ok(html.includes('anything else made of iron'));
+  assert.ok(html.includes('anything else made of aluminium'));
+  assert.ok(!html.includes('Aluminium Section'), 'the separate aluminium rates are gone');
+});
+
+test('a joined rate\'s old page forwards to the rate that took it over', async () => {
+  const { rows: [iron] } = await pool.query("SELECT id, slug FROM scrap_categories WHERE name = 'Iron (Loha)'");
+  await pool.query("INSERT INTO rate_slug_redirects (old_slug, category_id) VALUES ('test-old-iron-rate', $1) ON CONFLICT (old_slug) DO NOTHING", [iron.id]);
+  try {
+    const res = await fetch(`${BASE}/rates/test-old-iron-rate`, { redirect: 'manual' });
+    assert.equal(res.status, 301);
+    assert.equal(new URL(res.headers.get('location'), BASE).pathname, `/rates/${iron.slug}`);
+    assert.equal((await fetch(`${BASE}/rates/no-such-rate`)).status, 404);
+  } finally {
+    await pool.query("DELETE FROM rate_slug_redirects WHERE old_slug = 'test-old-iron-rate'");
+  }
+});
+
 test('admin and staff data need a sign-in', async () => {
   const anon = client();
   for (const url of ['/api/admin/requests', '/api/admin/todo', '/api/admin/team', '/api/admin/activity', '/api/admin/staff']) {

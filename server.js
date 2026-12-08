@@ -470,7 +470,10 @@ app.get('/areas/:slug', async (req, res, next) => {
 app.get('/rates/:slug', async (req, res, next) => {
   try {
     const rate = await rates.getRateBySlug(req.params.slug);
-    if (!rate) return notFound(req, res);
+    if (!rate) {
+      const moved = await rates.redirectSlug(req.params.slug);
+      return moved ? res.redirect(301, `/rates/${moved}${req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''}`) : notFound(req, res);
+    }
     const [rateList, ratesUpdated] = await Promise.all([rates.listRates(), rates.lastUpdated()]);
     const shortName = rates.shortName(rate.name);
     const per = rate.unit === 'kg' ? '/kg' : ` per ${rate.unit}`;

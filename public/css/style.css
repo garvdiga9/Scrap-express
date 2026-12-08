@@ -2246,3 +2246,8 @@ main[tabindex="-1"]:focus { outline: none; }
 .phone-link-card .phone-otp { margin-top: 14px; max-width: 420px; }
 .otp-confirm-note { margin: 12px 0 4px; font-size: 14px; }
 #deleteOtp .phone-otp { max-width: 420px; }
+
+/* What a rate covers (scrap_categories.details) */
+.rate-details { font-size: 13px; line-height: 1.45; color: var(--color-text-light); margin: 6px 0 0; padding: 0 22px; }
+.rate-details-lg { font-size: 15px; padding: 0; margin: 6px 0 10px; max-width: 520px; }
+@media (max-width: 600px) { .rate-card .rate-details { font-size: 12px; padding: 0 12px; } }

@@ -27,6 +27,7 @@
           <% } %>
           <div>
             <h2 class="rate-detail-name"><%= rate.name %></h2>
+            <% if (rate.details) { %><p class="rate-details rate-details-lg"><%= rate.details %></p><% } %>
             <p class="rate-detail-price">₹<%= rate.priceText %> <span>/ <%= rate.unit %></span></p>
             <p class="rate-detail-updated">
               <% if (ratesUpdated) { %>Last updated: <time datetime="<%= ratesUpdated.toISOString() %>"><%= formatIndiaTime(ratesUpdated) %></time><% } %>

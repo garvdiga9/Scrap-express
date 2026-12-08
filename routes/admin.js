@@ -566,7 +566,7 @@ router.post('/rates', requireAdmin, approval('rate.add', async (req, res) => {
 
 router.put('/rates/:id', requireAdmin, approval('rate.change', async (req, res) => {
   const {
-    name, unit, price, icon, category, hsn, gst_rate: gstRate,
+    name, unit, price, icon, category, hsn, gst_rate: gstRate, details,
   } = req.body;
   const taxError = gst.rateTaxError(req.body);
   if (taxError) return res.status(400).json({ error: taxError });
@@ -587,10 +587,12 @@ router.put('/rates/:id', requireAdmin, approval('rate.change', async (req, res) 
            category = COALESCE($5, category),
            hsn = CASE WHEN $7::text IS NULL THEN hsn ELSE NULLIF($7::text, '') END,
            gst_rate = CASE WHEN $8::text IS NULL THEN gst_rate ELSE NULLIF($8::text, '')::numeric END,
+           details = CASE WHEN $9::text IS NULL THEN details ELSE NULLIF($9::text, '') END,
            updated_at = NOW()
        WHERE id = $6
        RETURNING *`,
-      [name, unit, price, icon, category, req.params.id, hsn == null ? null : String(hsn), gstRate == null ? null : String(gstRate)]
+      [name, unit, price, icon, category, req.params.id, hsn == null ? null : String(hsn), gstRate == null ? null : String(gstRate),
+        details == null ? null : String(details).trim().slice(0, 400)]
     );
     if (!rows[0]) return res.status(404).json({ error: 'Not found' });
     res.json(rows[0]);
