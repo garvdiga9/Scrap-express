@@ -17,7 +17,6 @@ async function loadTodo() {
       go.addEventListener('click', () => {
         const tab = document.querySelector(`.tab-btn[data-tab="${t.tab}"]`);
         if (tab) tab.click();
-        document.querySelector('.admin-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
       li.appendChild(go);
       list.appendChild(li);

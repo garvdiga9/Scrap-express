@@ -45,21 +45,6 @@
 .admin-topbar .btn-outline { border-color: rgba(255,255,255,0.3); color: #fff; padding: 8px 16px; font-size: 14px; }
 .admin-topbar .btn-outline:hover { background: rgba(255,255,255,0.1); color: #fff; }
 
-.admin-tabs {
-  /* Many tabs: they wrap onto a second row instead of widening the page. */
-  display: flex; flex-wrap: wrap; gap: 0 4px;
-  background: #fff;
-  border-bottom: 1px solid var(--color-border);
-  padding: 0 28px;
-}
-.tab-btn {
-  background: none; border: none;
-  padding: 14px 14px;
-  font-weight: 600; font-size: 14.5px; white-space: nowrap;
-  color: var(--color-text-light);
-  border-bottom: 3px solid transparent;
-}
-.tab-btn.active { color: var(--color-primary); border-color: var(--color-primary); }
 
 .admin-content { padding: 32px 24px 64px; max-width: 1320px; }
 .tab-panel { display: none; }
@@ -117,7 +102,6 @@
 .row-highlight td { background: #fef3c7 !important; transition: background 1s ease; }
 .admin-content .push-card { margin-bottom: 24px; }
 /* Request alerts only belong with the request tabs. */
-.admin-content .push-card.off-tab { display: none; }
 .view-btn {
   background: var(--color-primary-light); color: var(--color-primary-dark);
   border: none; border-radius: 6px; padding: 6px 10px; margin-right: 4px;
@@ -305,7 +289,7 @@
 .remember-me input { width: 17px; height: 17px; accent-color: var(--color-primary); }
 
 /* ---------- Small laptops & tablets ---------- */
-@media (min-width: 1024px) and (max-width: 1180px) {
+@media (min-width: 1024px) and (max-width: 1420px) {
   /* Area and frequency are still in the request details. */
   #requestsTable th:nth-child(5), #requestsTable td:nth-child(5),
   #requestsTable th:nth-child(8), #requestsTable td:nth-child(8) { display: none; }
@@ -315,10 +299,6 @@
 @media (max-width: 1023px) {
   .welcome-user { display: none; }
   .admin-topbar .btn-outline { padding: 7px 12px; font-size: 13px; }
-  /* Short names, wrapping onto a second row, so every tab can be seen. */
-  .admin-tabs { flex-wrap: wrap; justify-content: center; gap: 0 2px; padding: 0 6px; position: sticky; top: 0; z-index: 9; }
-  .tab-long { display: none; }
-  .tab-btn { white-space: nowrap; padding: 12px 10px; }
   .panel-head select { width: 100%; padding: 11px 14px; font-size: 15px; }
 
   .table-wrap { background: none; box-shadow: none; overflow: visible; }
@@ -554,3 +534,110 @@ body[data-role="manager"] .icon-btn:has(use[href="#icon-trash"]) { display: none
 .todo-done { list-style: none; margin-left: -18px; font-weight: 600; color: #166534; }
 .backup-card { margin: 18px 0 8px; }
 .backup-last { font-weight: 600; margin: 6px 0 10px; }
+
+/* ---------- App layout (js/admin/nav.js) ----------
+   Computers: header on top, the sections as a side menu on the left.
+   Phones: a compact header with the page's name, the open section's tabs as
+   a strip under it, and a bottom menu like a phone app. */
+.admin-nav .tab-btn, .group-btn, .home-tile { -webkit-tap-highlight-color: transparent; cursor: pointer; font-family: inherit; }
+.admin-nav .tab-btn {
+  border: none; background: none; color: var(--color-text-light);
+  font-weight: 600; font-size: 14.5px; white-space: nowrap;
+}
+.app-title { display: none; }
+.admin-bottom-nav { display: none; }
+.tab-panel.active { animation: panel-in 0.18s ease; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(6px); } }
+
+.home-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.home-tile {
+  display: flex; flex-direction: column; gap: 4px; text-align: left;
+  padding: 14px 16px; border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border); background: #fff;
+  color: var(--color-text-light); font-size: 13.5px; font-weight: 500;
+}
+.home-tile:hover { border-color: var(--color-primary); }
+.home-tile strong { font-family: var(--font-heading); font-size: 26px; line-height: 1.1; color: var(--color-text); }
+.home-tile.has-count { border-color: #fcd34d; background: #fffbeb; color: #78350f; }
+.home-tile.has-count strong { color: var(--color-accent-dark); }
+
+@media (min-width: 1024px) {
+  .admin-dashboard:not([hidden]) { display: grid; grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .admin-topbar { grid-column: 1 / -1; position: sticky; top: 0; z-index: 20; }
+  .admin-nav {
+    grid-column: 1; position: sticky; top: 68px; align-self: start;
+    max-height: calc(100vh - 68px); overflow-y: auto;
+    padding: 18px 12px 28px; background: #fff;
+    border-right: 1px solid var(--color-border); min-height: calc(100vh - 68px);
+  }
+  .admin-content { grid-column: 2; width: 100%; margin: 0 auto; }
+  .nav-group + .nav-group { margin-top: 16px; }
+  .nav-group-title { margin: 0 12px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-light); }
+  .nav-group-tabs { display: flex; flex-direction: column; gap: 2px; }
+  .admin-nav .tab-btn { display: flex; align-items: center; gap: 4px; width: 100%; text-align: left; padding: 9px 12px; border-radius: var(--radius-sm); }
+  .admin-nav .tab-btn .tab-count { margin-left: auto; }
+  .admin-nav .tab-btn:hover { background: var(--color-subtle); color: var(--color-text); }
+  .admin-nav .tab-btn.active { background: var(--color-primary-light); color: var(--color-primary-dark); }
+}
+
+@media (max-width: 1023px) {
+  .admin-dashboard:not([hidden]) { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+  .admin-topbar { position: sticky; top: 0; z-index: 20; min-height: 56px; padding: 8px 12px 8px 16px; gap: 12px; }
+  .admin-topbar .brand-name { display: none; }
+  .app-title {
+    display: block; flex: 1; min-width: 0; margin: 0;
+    font-family: var(--font-heading); font-size: 18px; font-weight: 700; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .admin-topbar-right { gap: 8px; }
+  .admin-topbar .btn-label { display: none; }
+  .admin-topbar .btn-outline { padding: 8px 10px; }
+  #installAdminBtn { padding: 8px 12px; font-size: 13px; }
+
+  .admin-nav { position: sticky; top: 56px; z-index: 19; background: #fff; border-bottom: 1px solid var(--color-border); }
+  .admin-nav:has(.nav-group[data-group="home"].current) { display: none; }
+  .nav-group { display: none; }
+  .nav-group.current { display: block; }
+  .nav-group-title { display: none; }
+  .nav-group-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
+  .nav-group-tabs::-webkit-scrollbar { display: none; }
+  .tab-long { display: none; }
+  .admin-nav .tab-btn {
+    flex: 0 0 auto; padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--color-border); background: var(--color-subtle); font-size: 14px;
+  }
+  .admin-nav .tab-btn.active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+  .admin-nav .tab-btn.active .tab-count { background: #fff; }
+
+  .admin-bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    background: #fff; border-top: 1px solid var(--color-border);
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+  }
+  .admin-dashboard[hidden] + .admin-bottom-nav, .admin-dashboard[hidden] .admin-bottom-nav { display: none; }
+  .group-btn {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 58px; padding: 8px 2px; border: none; background: none;
+    color: var(--color-text-light); font-size: 11.5px; font-weight: 600;
+  }
+  .group-btn .icon { width: 24px; height: 24px; }
+  .group-btn.active { color: var(--color-primary); }
+  .group-btn.active::before { content: ''; position: absolute; top: 0; left: 26%; right: 26%; height: 3px; border-radius: 0 0 3px 3px; background: var(--color-primary); }
+  .group-badge {
+    position: absolute; top: 4px; left: calc(50% + 6px);
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: var(--color-accent); color: var(--color-dark);
+    font-size: 11px; line-height: 18px; font-weight: 700; text-align: center;
+  }
+  /* The header already shows the page name. */
+  .tab-panel > .panel-head:first-child > h2:only-child, .tab-panel > .panel-head:first-child > h2:first-child { display: none; }
+  .tab-panel > .panel-head:first-child:has(> h2:only-child) { display: none; }
+  .home-tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .home-tile { padding: 12px 14px; }
+  .home-tile strong { font-size: 24px; }
+}
+@media (display-mode: standalone) {
+  .admin-body { overscroll-behavior-y: contain; }
+}

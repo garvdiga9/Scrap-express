@@ -1640,12 +1640,12 @@ main:has(> .cta-banner:last-child) + .subscribe-band { border-top: 0; }
 }
 
 /* ---------- Reveal animation ---------- */
-.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.35s ease, transform 0.35s ease; }
 .reveal.in-view { opacity: 1; transform: translateY(0); }
 /* Grids reveal one card after another. This animates `translate` (not
    `transform`) so it never fights the cards' hover lift. */
 .reveal-stagger > * { opacity: 0; }
-.reveal-stagger.in-view > * { animation: rise-in 0.6s ease both; animation-delay: calc(var(--i, 0) * 90ms); }
+.reveal-stagger.in-view > * { animation: rise-in 0.35s ease both; animation-delay: calc(var(--i, 0) * 40ms); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

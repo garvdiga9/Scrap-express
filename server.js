@@ -59,6 +59,10 @@ app.use(redirectToSiteUrl);
 // Security headers on every response (lib/security-headers.js).
 const { securityHeaders, cspReport } = require('./lib/security-headers');
 app.use(securityHeaders({ production: isProduction }));
+// Stylesheet and script links carry a fingerprint, so browsers can keep the
+// files for a year (lib/assets.js).
+const assets = require('./lib/assets');
+app.use(assets.middleware);
 // The business name and contacts (lib/brand.js): when they're set on the
 // server, they replace the current ones in every reply and app file.
 const brand = require('./lib/brand');
@@ -79,7 +83,7 @@ if (brand.changed) {
     if (!file.startsWith(path.join(__dirname, 'public') + path.sep)) return next();
     try {
       if (!brandedFiles.has(file)) brandedFiles.set(file, brand.brandify(await require('fs/promises').readFile(file, 'utf8')));
-      res.type(TYPES[ext]).set('Cache-Control', 'no-cache').send(brandedFiles.get(file));
+      res.type(TYPES[ext]).set('Cache-Control', req.query.v ? assets.YEAR : 'no-cache').send(brandedFiles.get(file));
     } catch (err) {
       next();
     }
@@ -225,7 +229,8 @@ app.use('/api/staff', require('./routes/staff'));
 app.use('/api/lots', express.urlencoded({ extended: false }), lotsRouter);
 app.use('/api/customer', customerRouter);
 
-app.use(express.static(path.join(__dirname, 'public')));
+['/admin.html', '/staff.html', '/offline.html'].forEach((page) => app.get(page, assets.appPage(page.slice(1))));
+app.use(express.static(path.join(__dirname, 'public'), { setHeaders: assets.staticHeaders }));
 // Photos the owner adds for the site (lib/site-images.js). Every file has a
 // unique name, so browsers can keep it for a year.
 app.use('/site-images', express.static(siteImages.SITE_DIR, { maxAge: '365d', immutable: true, index: false }));

@@ -259,7 +259,9 @@ const revealObserver = new IntersectionObserver(
       }
     });
   },
-  { threshold: 0.15 }
+  // Start as soon as the first pixel is about to scroll in, so content never
+  // sits blank on screen waiting for the animation.
+  { threshold: 0, rootMargin: '0px 0px 80px 0px' }
 );
 document.querySelectorAll('.reveal, .reveal-stagger').forEach((el) => revealObserver.observe(el));
 

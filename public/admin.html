@@ -14,8 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/admin.css">
 </head>
 <body class="admin-body">
 
@@ -26,6 +26,11 @@
   <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="icon-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.4 6.9.7-5.2 4.7 1.5 6.9L12 17.6l-6.1 3.6 1.5-6.9-5.2-4.7 6.9-.7z" fill="currentColor"/></symbol>
+  <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-truck" viewBox="0 0 24 24"><path d="M1 4h14v12H1zM15 8.5h4.5L23 12v4h-8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="5.5" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18.5" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="icon-rupee" viewBox="0 0 24 24"><path d="M6 3.5h12M6 8.5h12M6 13.5l8.5 7.5M6 13.5h3a5 5 0 0 0 0-10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
 </svg>
 
 <!-- Login screen -->
@@ -62,39 +67,87 @@
   <header class="admin-topbar">
     <div class="brand">
       <svg class="icon brand-icon"><use href="#icon-recycle"/></svg>
-      <span>Scrap <strong>Express</strong> <small>Admin</small></span>
+      <span class="brand-name">Scrap <strong>Express</strong> <small>Admin</small></span>
     </div>
+    <h1 class="app-title" id="appTitle">Today</h1>
     <div class="admin-topbar-right">
       <span id="welcomeUser" class="welcome-user"></span>
       <button type="button" id="installAdminBtn" class="btn btn-accent" hidden>Install Admin App</button>
-      <button id="logoutBtn" class="btn btn-outline">
-        <svg class="icon"><use href="#icon-logout"/></svg> Logout
+      <button id="logoutBtn" class="btn btn-outline" aria-label="Logout">
+        <svg class="icon"><use href="#icon-logout"/></svg> <span class="btn-label">Logout</span>
       </button>
     </div>
   </header>
 
-  <div class="admin-tabs">
-    <button class="tab-btn active" data-tab="requests">Pickup <span class="tab-long">Requests</span> <span class="tab-count" id="pickupCount" hidden></span></button>
-    <button class="tab-btn" data-tab="demolition">Demolition <span class="tab-long">Requests</span> <span class="tab-count" id="demolitionCount" hidden></span></button>
-    <button class="tab-btn" data-tab="callbacks">Call Backs <span class="tab-count" id="callbackCount" hidden></span></button>
-    <button class="tab-btn" data-tab="grievances">Complaints <span class="tab-count" id="grievanceCount" hidden></span></button>
-    <button class="tab-btn" data-tab="approvals">Approvals <span class="tab-count" id="approvalCount" hidden></span></button>
-    <button class="tab-btn" data-tab="board">Pickups <span class="tab-count" id="unassignedCount" hidden></span></button>
-    <button class="tab-btn" data-tab="staff">Staff</button>
-    <button class="tab-btn" data-tab="workers">Workers</button>
-    <button class="tab-btn" data-tab="money">Money <span class="tab-count" id="bankToPayCount" hidden></span></button>
-    <button class="tab-btn" data-tab="customers">Customers</button>
-    <button class="tab-btn" data-tab="rates"><span class="tab-long">Scrap</span> Rates</button>
-    <button class="tab-btn" data-tab="testimonials">Reviews</button>
-    <button class="tab-btn" data-tab="photos">Photos</button>
-    <button class="tab-btn" data-tab="lots">Buy From Us <span class="tab-count" id="lotEnquiryCount" hidden></span></button>
-    <button class="tab-btn" data-tab="subscribers">Subscribers</button>
-    <button class="tab-btn" data-tab="analytics">Analytics</button>
-    <button class="tab-btn owner-only" data-tab="team">Team</button>
-  </div>
+  <!-- Sections: a side menu on computers; on phones, the tabs of the open
+       section as a strip under the header, and the bottom menu below
+       (js/admin/nav.js). -->
+  <nav class="admin-nav" id="adminNav" aria-label="Admin sections">
+    <div class="nav-group current" data-group="home">
+      <p class="nav-group-title">Home</p>
+      <div class="nav-group-tabs">
+        <button class="tab-btn active" data-tab="home" data-title="Today">Today</button>
+      </div>
+    </div>
+    <div class="nav-group" data-group="requests">
+      <p class="nav-group-title">Requests</p>
+      <div class="nav-group-tabs">
+        <button class="tab-btn" data-tab="requests" data-title="Pickup Requests">Pickup <span class="tab-long">Requests</span> <span class="tab-count" id="pickupCount" hidden></span></button>
+        <button class="tab-btn" data-tab="demolition" data-title="Demolition Requests">Demolition <span class="tab-long">Requests</span> <span class="tab-count" id="demolitionCount" hidden></span></button>
+        <button class="tab-btn" data-tab="callbacks" data-title="Call Backs">Call Backs <span class="tab-count" id="callbackCount" hidden></span></button>
+        <button class="tab-btn" data-tab="grievances" data-title="Complaints">Complaints <span class="tab-count" id="grievanceCount" hidden></span></button>
+      </div>
+    </div>
+    <div class="nav-group" data-group="pickups">
+      <p class="nav-group-title">Pickups</p>
+      <div class="nav-group-tabs">
+        <button class="tab-btn" data-tab="board" data-title="Pickups">Pickups <span class="tab-count" id="unassignedCount" hidden></span></button>
+        <button class="tab-btn" data-tab="staff" data-title="Staff">Staff</button>
+        <button class="tab-btn" data-tab="customers" data-title="Customers">Customers</button>
+      </div>
+    </div>
+    <div class="nav-group" data-group="money">
+      <p class="nav-group-title">Money</p>
+      <div class="nav-group-tabs">
+        <button class="tab-btn" data-tab="money" data-title="Money">Money <span class="tab-count" id="bankToPayCount" hidden></span></button>
+        <button class="tab-btn" data-tab="workers" data-title="Workers">Workers</button>
+      </div>
+    </div>
+    <div class="nav-group" data-group="more">
+      <p class="nav-group-title">More</p>
+      <div class="nav-group-tabs">
+        <button class="tab-btn" data-tab="approvals" data-title="Approvals">Approvals <span class="tab-count" id="approvalCount" hidden></span></button>
+        <button class="tab-btn" data-tab="rates" data-title="Scrap Rates"><span class="tab-long">Scrap</span> Rates</button>
+        <button class="tab-btn" data-tab="testimonials" data-title="Reviews">Reviews</button>
+        <button class="tab-btn" data-tab="photos" data-title="Photos">Photos</button>
+        <button class="tab-btn" data-tab="lots" data-title="Buy From Us">Buy From Us <span class="tab-count" id="lotEnquiryCount" hidden></span></button>
+        <button class="tab-btn" data-tab="subscribers" data-title="Subscribers">Subscribers</button>
+        <button class="tab-btn" data-tab="analytics" data-title="Analytics">Analytics</button>
+        <button class="tab-btn owner-only" data-tab="team" data-title="Team">Team</button>
+      </div>
+    </div>
+  </nav>
+  <nav class="admin-bottom-nav" id="adminBottomNav" aria-label="Sections">
+    <button type="button" class="group-btn active" data-group="home"><svg class="icon"><use href="#icon-home"/></svg><span>Today</span><b class="group-badge" hidden></b></button>
+    <button type="button" class="group-btn" data-group="requests"><svg class="icon"><use href="#icon-inbox"/></svg><span>Requests</span><b class="group-badge" hidden></b></button>
+    <button type="button" class="group-btn" data-group="pickups"><svg class="icon"><use href="#icon-truck"/></svg><span>Pickups</span><b class="group-badge" hidden></b></button>
+    <button type="button" class="group-btn" data-group="money"><svg class="icon"><use href="#icon-rupee"/></svg><span>Money</span><b class="group-badge" hidden></b></button>
+    <button type="button" class="group-btn" data-group="more"><svg class="icon"><use href="#icon-grid"/></svg><span>More</span><b class="group-badge" hidden></b></button>
+  </nav>
 
   <main class="admin-content container">
 
+    <!-- Today: what needs doing, at a glance -->
+    <section class="tab-panel active" id="tab-home">
+    <!-- To do: what needs doing now, across all tabs (lib/reminders.js) -->
+    <section class="todo-card" id="adminTodo" hidden>
+      <div class="todo-head">
+        <strong>To do</strong>
+        <span class="todo-count" id="adminTodoCount"></span>
+      </div>
+      <ul id="adminTodoList"></ul>
+    </section>
+    <div class="home-tiles" id="homeTiles"></div>
     <div class="push-card" id="adminPushCard" hidden>
       <svg class="icon push-icon"><use href="#icon-bell"/></svg>
       <div class="push-copy">
@@ -105,17 +158,10 @@
       <button type="button" class="btn btn-accent" data-push-toggle hidden>Turn On Notifications</button>
     </div>
 
-    <!-- To do: what needs doing now, across all tabs (lib/reminders.js) -->
-    <section class="todo-card" id="adminTodo" hidden>
-      <div class="todo-head">
-        <strong>To do</strong>
-        <span class="todo-count" id="adminTodoCount"></span>
-      </div>
-      <ul id="adminTodoList"></ul>
     </section>
 
     <!-- Requests tab -->
-    <section class="tab-panel active" id="tab-requests">
+    <section class="tab-panel" id="tab-requests">
       <div class="panel-head">
         <h2>Pickup Requests</h2>
         <select id="statusFilter">
@@ -798,36 +844,37 @@
   <section class="media-gallery" id="mediaDialogBody"></section>
 </dialog>
 
-<script src="js/push.js"></script>
-<script src="js/live.js"></script>
+<script src="/js/push.js"></script>
+<script src="/js/live.js"></script>
 <!-- The dashboard, one file per part (same order as before). -->
-<script src="js/admin/core.js"></script>
-<script src="js/admin/requests.js"></script>
-<script src="js/admin/request-dialog.js"></script>
-<script src="js/admin/demolition.js"></script>
-<script src="js/admin/callbacks.js"></script>
-<script src="js/admin/grievances.js"></script>
-<script src="js/admin/approvals.js"></script>
-<script src="js/admin/workers.js"></script>
-<script src="js/admin/customers.js"></script>
-<script src="js/admin/rates.js"></script>
-<script src="js/admin/reviews.js"></script>
-<script src="js/admin/subscribers.js"></script>
-<script src="js/admin/layout.js"></script>
-<script src="js/admin/leads.js"></script>
-<script src="js/admin/shared.js"></script>
-<script src="js/admin/photos.js"></script>
-<script src="js/admin/lots.js"></script>
-<script src="js/admin/papers.js"></script>
-<script src="js/admin/analytics.js"></script>
-<script src="js/admin/install.js"></script>
-<script src="js/admin/staff.js"></script>
-<script src="js/admin/schedule.js"></script>
-<script src="js/admin/money.js"></script>
-<script src="js/admin/board.js"></script>
-<script src="js/admin/ratings.js"></script>
-<script src="js/admin/team.js"></script>
-<script src="js/admin/legal.js"></script>
-<script src="js/admin/todo.js"></script>
+<script src="/js/admin/core.js"></script>
+<script src="/js/admin/requests.js"></script>
+<script src="/js/admin/request-dialog.js"></script>
+<script src="/js/admin/demolition.js"></script>
+<script src="/js/admin/callbacks.js"></script>
+<script src="/js/admin/grievances.js"></script>
+<script src="/js/admin/approvals.js"></script>
+<script src="/js/admin/workers.js"></script>
+<script src="/js/admin/customers.js"></script>
+<script src="/js/admin/rates.js"></script>
+<script src="/js/admin/reviews.js"></script>
+<script src="/js/admin/subscribers.js"></script>
+<script src="/js/admin/layout.js"></script>
+<script src="/js/admin/leads.js"></script>
+<script src="/js/admin/shared.js"></script>
+<script src="/js/admin/photos.js"></script>
+<script src="/js/admin/lots.js"></script>
+<script src="/js/admin/papers.js"></script>
+<script src="/js/admin/analytics.js"></script>
+<script src="/js/admin/install.js"></script>
+<script src="/js/admin/staff.js"></script>
+<script src="/js/admin/schedule.js"></script>
+<script src="/js/admin/money.js"></script>
+<script src="/js/admin/board.js"></script>
+<script src="/js/admin/ratings.js"></script>
+<script src="/js/admin/team.js"></script>
+<script src="/js/admin/legal.js"></script>
+<script src="/js/admin/todo.js"></script>
+<script src="/js/admin/nav.js"></script>
 </body>
 </html>
