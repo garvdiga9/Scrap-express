@@ -66,6 +66,7 @@ router.post('/', spam.limit('demolition', { max: 10 }), media.acceptMedia, spam.
     analytics.record('demolition_request', analytics.pageFrom(req));
     notify.clearanceQuietly('received', rows[0].id);
     push.quietly(push.notifyAdmins({
+      important: true, // also emailed to the owner (lib/admin-email.js)
       title: `New full clearance request #${rows[0].id} 🧹`,
       body: `${name} · ${buildingType} · ${area}`,
       url: `/admin.html#demolition-${rows[0].id}`,

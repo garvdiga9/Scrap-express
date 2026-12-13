@@ -52,6 +52,7 @@ router.post('/', async (req, res) => {
     live.publish('callbacks');
     analytics.record('callback_request', analytics.pageFrom(req));
     push.quietly(push.notifyAdmins({
+      important: true, // also emailed to the owner (lib/admin-email.js)
       title: `Call back request 📞 ${name}`,
       body: `${phone}: ${query.slice(0, 100)}`,
       url: `/admin.html#callback-${rows[0].id}`,

@@ -231,6 +231,7 @@ router.post('/', spam.limit('pickup', { max: 10 }), media.acceptMedia, spam.hone
     analytics.record('quote_request', analytics.pageFrom(req));
     notify.quietly('received', requestId);
     push.quietly(push.notifyAdmins({
+      important: true, // also emailed to the owner (lib/admin-email.js)
       title: `New ${deliveryMode === 'self' ? 'drop-off' : 'pickup'} request #${requestId} 📦`,
       body: [companyName, quantity, area, deliveryMode === 'self' ? 'customer sends it' : null, needsDismantling ? 'needs taking down' : null, files ? `${files} photo${files === 1 ? '' : 's'}/video${files === 1 ? '' : 's'}` : 'no photos']
         .filter(Boolean).join(' · '),

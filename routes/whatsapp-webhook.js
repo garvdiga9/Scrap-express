@@ -45,6 +45,7 @@ async function handle(body) {
         const row = await whatsapp.recordStatus(status.id, status.status, why);
         if (row && status.status === 'failed') {
           push.quietly(push.notifyAdmins({
+            important: true, // also emailed to the owner (lib/admin-email.js)
             title: 'WhatsApp message not delivered ⚠️',
             body: `+${row.phone}${row.request_id ? ` · request #${row.request_id}` : ''}: ${why || 'no reason given'}. Please call them.`,
             url: '/admin.html#whatsapp',
@@ -59,6 +60,7 @@ async function handle(body) {
         await whatsapp.recordIncoming(message.from, text, message.id);
         const name = names[message.from];
         push.quietly(push.notifyAdmins({
+          important: true, // also emailed to the owner (lib/admin-email.js)
           title: `WhatsApp reply from ${name || `+91 ${lastTen(message.from)}`} 💬`,
           body: `${text.slice(0, 150)} · Reply from our own WhatsApp.`,
           url: '/admin.html#whatsapp',

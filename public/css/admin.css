@@ -253,7 +253,7 @@
 .admin-card h3 { font-size: 16px; margin: 0 0 12px; }
 .admin-card-hint { font-size: 13px; margin: -6px 0 12px; }
 .admin-card > label:not(.remember-me) { font-size: 13px; font-weight: 600; margin: 4px 0 6px; }
-.admin-card input[type="time"], .admin-card input[type="url"], .admin-card input[type="text"], .admin-card textarea {
+.admin-card input[type="time"], .admin-card input[type="email"], .admin-card input[type="tel"], .admin-card input[type="url"], .admin-card input[type="text"], .admin-card textarea {
   padding: 10px 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--color-border);
   font-family: inherit; font-size: 14px; margin-bottom: 12px;
 }
@@ -668,6 +668,10 @@ body[data-role="manager"] .icon-btn:has(use[href="#icon-trash"]) { display: none
 .wa-steps ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.5; }
 .wa-steps code { font-size: 12.5px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
 .wa-test { max-width: 420px; margin-bottom: 20px; }
+.email-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 420px)); gap: 16px; margin-bottom: 20px; }
+.email-cards .admin-card { margin: 0; }
+.email-cards select { width: 100%; }
+.email-to { word-break: break-all; font-size: 13px; }
 .wa-sub { display: block; color: var(--color-text-light); font-size: 12px; }
 .wa-kind { display: block; font-weight: 600; font-size: 13px; }
 .wa-text { display: block; font-size: 13px; color: var(--color-text-light); max-width: 480px; }

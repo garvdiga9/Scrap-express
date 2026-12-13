@@ -788,3 +788,16 @@ BEGIN
   INSERT INTO app_settings (key, value) VALUES ('rates_merged_2026_12_08', NOW()::text)
     ON CONFLICT (key) DO NOTHING;
 END $$;
+
+-- Every email the site sends (lib/mailer.js), so the admin's Email tab shows
+-- what went out and what failed. Kept 180 days.
+CREATE TABLE IF NOT EXISTS email_messages (
+  id SERIAL PRIMARY KEY,
+  to_address VARCHAR(200) NOT NULL,
+  subject VARCHAR(300),
+  kind VARCHAR(40),
+  status VARCHAR(10) NOT NULL CHECK (status IN ('sent', 'failed')),
+  error TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_email_messages_created ON email_messages(created_at DESC);

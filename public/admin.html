@@ -124,6 +124,7 @@
         <button class="tab-btn" data-tab="lots" data-title="Buy From Us">Buy From Us <span class="tab-count" id="lotEnquiryCount" hidden></span></button>
         <button class="tab-btn" data-tab="subscribers" data-title="Subscribers">Subscribers</button>
         <button class="tab-btn" data-tab="whatsapp" data-title="WhatsApp">WhatsApp <span class="tab-count" id="waAlertCount" hidden></span></button>
+        <button class="tab-btn" data-tab="email" data-title="Email">Email <span class="tab-count" id="emailFailCount" hidden></span></button>
         <button class="tab-btn" data-tab="analytics" data-title="Analytics">Analytics</button>
         <button class="tab-btn owner-only" data-tab="team" data-title="Team">Team</button>
       </div>
@@ -545,6 +546,51 @@
       </div>
     </section>
 
+    <section class="tab-panel" id="tab-email">
+      <div class="panel-head">
+        <h2>Email</h2>
+      </div>
+      <p class="admin-card-hint">Customers get emails for their quote, choosing a time, bookings, receipts and complaints, and subscribers get the daily rates. Important alerts (new requests, complaints, replies, low ratings, website errors and the morning summary) also come to us by email, so nothing is missed when a phone is off. Every email sent, and any that failed, is listed below.</p>
+      <ul class="sub-channels" id="emailSetup"></ul>
+      <div class="admin-card wa-steps" id="emailSteps" hidden>
+        <h3>How to switch it on</h3>
+        <ol>
+          <li>Sign in to our business Gmail account and turn on 2-Step Verification (Google Account, then Security).</li>
+          <li>In the same place, open "App passwords" and make one called "Website". Google shows a 16-letter password once.</li>
+          <li>On the server, add <code>SMTP_USER</code> (the Gmail address) and <code>SMTP_PASS</code> (that 16-letter app password, not the normal password), then restart.</li>
+          <li>Send a test email below. Gmail sends up to about 500 emails a day; alerts to us stop at 150 a day so customers always come first.</li>
+        </ol>
+      </div>
+      <div class="email-cards">
+        <form class="admin-card owner-only" id="emailAlertForm" novalidate>
+          <h3>Alerts by email</h3>
+          <label for="emailAlertTo">Send alerts to</label>
+          <input type="email" id="emailAlertTo" maxlength="200" placeholder="name@gmail.com" autocomplete="off">
+          <label for="emailAlertMode">Which alerts</label>
+          <select id="emailAlertMode">
+            <option value="important">Important ones only</option>
+            <option value="all">Every alert (same as the phone)</option>
+            <option value="off">None</option>
+          </select>
+          <div id="emailAlertMsg" class="form-alert" hidden></div>
+          <div class="admin-card-actions"><button type="submit" class="btn btn-primary">Save</button></div>
+        </form>
+        <form class="admin-card owner-only" id="emailTestForm" novalidate>
+          <h3>Send a test email</h3>
+          <label for="emailTestTo">Email address</label>
+          <input type="email" id="emailTestTo" maxlength="200" placeholder="name@gmail.com" autocomplete="off">
+          <div id="emailTestAlert" class="form-alert" hidden></div>
+          <div class="admin-card-actions"><button type="submit" class="btn btn-primary">Send Test</button></div>
+        </form>
+      </div>
+      <div class="table-wrap">
+        <table class="admin-table" id="emailTable">
+          <thead><tr><th>When</th><th>To</th><th>Email</th><th>Status</th></tr></thead>
+          <tbody id="emailBody"><tr><td colspan="4" class="table-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="tab-panel" id="tab-team">
       <div class="panel-head">
         <h2>Team</h2>
@@ -947,6 +993,7 @@
 <script src="/js/admin/money.js"></script>
 <script src="/js/admin/bills.js"></script>
 <script src="/js/admin/whatsapp.js"></script>
+<script src="/js/admin/email.js"></script>
 <script src="/js/admin/board.js"></script>
 <script src="/js/admin/ratings.js"></script>
 <script src="/js/admin/team.js"></script>

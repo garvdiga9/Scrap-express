@@ -231,6 +231,7 @@ app.use('/api/admin', adminContentRouter); // photos, lots for sale, enquiries
 app.use('/api/admin', require('./routes/admin-workers')); // workers, attendance, pay
 app.use('/api/admin', require('./routes/admin-tax')); // bills and GST papers
 app.use('/api/admin', require('./routes/admin-whatsapp')); // automatic WhatsApp
+app.use('/api/admin', require('./routes/admin-email')); // email log and owner alerts
 app.use('/api/staff', require('./routes/staff'));
 app.use('/api/lots', express.urlencoded({ extended: false }), lotsRouter);
 app.use('/api/customer', customerRouter);

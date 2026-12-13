@@ -54,6 +54,7 @@ router.post('/grievance', form, spam.limit('grievance', { max: 5 }), async (req,
     res.status(201).render('grievance', { ...pageInfo, done: { ticket: g.ticket } });
     live.publish('grievances');
     push.quietly(push.notifyAdmins({
+      important: true, // also emailed to the owner (lib/admin-email.js)
       title: `Complaint ${g.ticket} ⚠ ${g.category}`,
       body: `${g.name}: ${g.message.slice(0, 100)}`,
       url: '/admin.html#tab-grievances',

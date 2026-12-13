@@ -52,6 +52,7 @@ router.post('/enquiry', async (req, res) => {
     live.publish('lots');
     analytics.record('lot_enquiry', analytics.pageFrom(req));
     push.quietly(push.notifyAdmins({
+      important: true, // also emailed to the owner (lib/admin-email.js)
       title: `Enquiry to buy: ${lot.title} 🛒`,
       body: `${company || name} · ${phone}`,
       url: `/admin.html#lots-${rows[0].id}`,

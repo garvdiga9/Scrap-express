@@ -118,6 +118,8 @@ async function cleanUp() {
   await pool.query("DELETE FROM admin_activity WHERE admin_name LIKE 'Test %'");
   // Only the tests' stand-in WhatsApp API ever sends from the test site.
   await pool.query("DELETE FROM whatsapp_messages WHERE wa_id LIKE 'wamid.test-%' OR wa_id IS NULL OR direction = 'in'");
+  // The test site's email only "sends" into memory, so all its log rows are tests'.
+  await pool.query("DELETE FROM email_messages WHERE created_at > NOW() - interval '1 day' AND (to_address LIKE '%example.com' OR kind IN ('alert', 'test'))");
 }
 
 module.exports = {

@@ -52,6 +52,10 @@ const env = {
   WHATSAPP_NEWS_TEMPLATE: '',
   WHATSAPP_VERIFY_TOKEN: 'test-verify-token',
   WHATSAPP_APP_SECRET: 'test-app-secret',
+  // Email "sends" into memory (lib/mailer.js), never to Gmail.
+  SMTP_HOST: 'test',
+  SMTP_USER: 'website@example.com',
+  SMTP_PASS: 'test',
 };
 
 for (const step of ['db/migrate.js', 'db/seed.js']) {
