@@ -681,3 +681,20 @@ body[data-role="manager"] .icon-btn:has(use[href="#icon-trash"]) { display: none
 .wa-msg { text-align: left; }
 .rate-name-cell .rate-name { display: block; }
 .rate-details-input { display: block; width: 100%; min-width: 200px; margin-top: 6px; font: inherit; font-size: 12.5px; padding: 6px 8px; border: 1px solid var(--color-border, #e2e8f0); border-radius: 6px; resize: vertical; }
+
+/* AI photo check inside a request (public/js/admin/ai-check.js) */
+.ai-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.ai-head h3 { margin: 0; }
+.ai-match { display: inline-block; font-weight: 700; font-size: 13.5px; padding: 4px 10px; border-radius: 999px; margin: 0 0 8px; }
+.ai-ok { background: #dcfce7; color: #166534; }
+.ai-warn { background: #fef3c7; color: #92400e; }
+.ai-bad { background: #fee2e2; color: #991b1b; }
+.ai-info { background: #e0f2fe; color: #075985; }
+.ai-note, .ai-summary, .ai-line { font-size: 13.5px; line-height: 1.5; margin: 0 0 8px; }
+.ai-note { font-weight: 600; }
+.ai-warn-text { color: #92400e; font-weight: 600; }
+.ai-materials, .ai-checks { margin: 0 0 10px; padding-left: 20px; font-size: 13.5px; line-height: 1.5; }
+.ai-materials small { display: block; color: var(--color-text-light); }
+.ai-verdict { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--color-border); }
+.ai-verdict input { width: 100%; padding: 8px 10px; border: 1.5px solid var(--color-border); border-radius: var(--radius-sm); font: inherit; font-size: 13.5px; margin-bottom: 8px; }
+.ai-verdict-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }

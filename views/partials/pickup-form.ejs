@@ -39,6 +39,13 @@
               <input type="tel" id="phone" name="phone" required maxlength="20" autocomplete="tel" placeholder="98765 43210" value="<%= c.phone || '' %>">
             </div>
           </div>
+          <div class="not-sure-box">
+            <label class="rules-check-label not-sure-check"><input type="checkbox" name="notSure" id="notSure" value="yes" aria-controls="notSureWrap"> <span><strong>I'm not sure what my scrap is or how much there is</strong><small>Send us photos in the next step. We'll tell you what it is and send a proper quote.</small></span></label>
+            <div class="other-scrap" id="notSureWrap" hidden>
+              <label for="notSureText">What do you have? <span class="field-hint">Optional, in your own words</span></label>
+              <input type="text" id="notSureText" name="notSureText" maxlength="100" placeholder="e.g. old machines, some wires and metal parts">
+            </div>
+          </div>
           <fieldset class="form-group checkbox-group" id="scrapTypesGroup">
             <legend>Scrap Types * <span class="field-hint">Select all that apply</span></legend>
             <div class="checkbox-grid">
@@ -143,6 +150,7 @@
               <% }) %>
             </select>
           </div>
+          <p class="form-hint-box" data-not-sure-only hidden>As you're not sure what the scrap is, please add at least one photo: one of the whole lot and a few close-ups. We'll tell you what it is.</p>
           <%- include('media-upload', { optional: true, hint: 'Photos or a short video of the scrap lot and where it is kept.' }) %>
           <div class="form-group">
             <label for="notes">Additional Notes</label>

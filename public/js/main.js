@@ -598,6 +598,29 @@ if (otherCheckbox && otherWrap) {
   pickupForm.addEventListener('reset', () => { otherWrap.hidden = true; });
 }
 
+/* "Not sure what it is": no scrap types or quantity, photos instead */
+const notSureBox = document.getElementById('notSure');
+const isNotSure = () => Boolean(notSureBox && notSureBox.checked);
+if (pickupForm && notSureBox) {
+  const showNotSure = () => {
+    const on = isNotSure();
+    document.getElementById('notSureWrap').hidden = !on;
+    document.getElementById('scrapTypesGroup').hidden = on;
+    if (on) {
+      document.getElementById('totalQuantityGroup').hidden = true;
+    } else {
+      renderItemQuantities(); // shows the right quantity box again
+    }
+    pickupForm.querySelectorAll('[data-not-sure-only]').forEach((el) => { el.hidden = !on; });
+  };
+  notSureBox.addEventListener('change', () => {
+    showNotSure();
+    if (isNotSure()) document.getElementById('notSureText').focus();
+  });
+  pickupForm.addEventListener('reset', () => setTimeout(showNotSure));
+  setTimeout(showNotSure); // a box the browser kept ticked after "back"
+}
+
 /* Pickup or "I'll send it myself": the pickup-only questions (where the
    scrap is kept, taking down) only for a pickup. */
 if (pickupForm) {
@@ -730,6 +753,15 @@ function readStepOne(payload, formData) {
     document.getElementById('phone').focus();
     return null;
   }
+  if (isNotSure()) {
+    // We tell them what it is from the photos (step 2).
+    payload.notSure = 'yes';
+    payload.notSureText = (payload.notSureText || '').trim();
+    ['scrapTypes', 'otherScrapType', 'quantity', 'quantityUnit', 'itemQuantities'].forEach((key) => delete payload[key]);
+    return payload;
+  }
+  delete payload.notSure;
+  delete payload.notSureText;
   if (!payload.scrapTypes.length) {
     showAlert(formAlert, 'Please tick at least one scrap type.', 'error');
     pickupForm.querySelector('input[name="scrapTypes"]').focus();
@@ -826,6 +858,8 @@ if (pickupForm && stepNextBtn) {
           quantity: payload.quantity,
           quantityUnit: payload.quantityUnit,
           itemQuantities: payload.itemQuantities,
+          notSure: payload.notSure,
+          notSureText: payload.notSureText,
           leadToken: leadTokenInput.value,
         }),
       });
@@ -877,6 +911,10 @@ if (pickupForm) pickupForm.addEventListener('submit', async (e) => {
 
   if (pickupMedia && pickupMedia.isPreparing()) {
     showAlert(formAlert, 'Your photos are still being prepared. Please try again in a moment.', 'error');
+    return;
+  }
+  if (payload.notSure && !(pickupMedia && pickupMedia.files().some((item) => item.kind === 'photo'))) {
+    showAlert(formAlert, 'As you are not sure what the scrap is, please add at least one photo of it.', 'error');
     return;
   }
   if (!window.SEValidate.rulesAccepted(pickupForm)) return;

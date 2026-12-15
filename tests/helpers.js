@@ -103,6 +103,7 @@ async function cleanUp() {
     await pool.query("DELETE FROM request_documents WHERE request_type = 'pickup' AND request_id = ANY($1)", [ids]);
     await pool.query("DELETE FROM request_events WHERE request_type = 'pickup' AND request_id = ANY($1)", [ids]);
     await pool.query("DELETE FROM request_media WHERE request_type = 'pickup' AND request_id = ANY($1)", [ids]);
+    await pool.query("DELETE FROM ai_checks WHERE request_type = 'pickup' AND request_id = ANY($1)", [ids]);
     await pool.query('UPDATE pickup_requests SET slot_id = NULL, review_id = NULL WHERE id = ANY($1)', [ids]);
     await pool.query('DELETE FROM pickup_slots WHERE request_id = ANY($1)', [ids]);
     await pool.query('DELETE FROM pickup_requests WHERE id = ANY($1)', [ids]);

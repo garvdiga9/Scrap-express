@@ -194,6 +194,7 @@ function updateOpenDialog() {
   if (!fresh) return;
   dialogRequest = fresh;
   renderRequestSummary(fresh);
+  window.SEAiCheck.refresh(fresh);
   // The slots panel too, unless something is being typed or filled in it.
   const schedule = document.getElementById('requestSchedule');
   if (!schedule.contains(document.activeElement) && !schedule.dataset.dirty) window.SESchedule.mount(schedule, fresh);
@@ -204,6 +205,7 @@ function openRequestDialog(r) {
   document.getElementById('dialogTitle').textContent = `Pickup Request #${r.id}`;
   renderRequestSummary(r);
   renderMediaGallery(document.getElementById('requestMedia'), r.media || []);
+  window.SEAiCheck.mount(document.getElementById('requestAi'), r);
   window.SESchedule.mount(document.getElementById('requestSchedule'), r);
   window.SEDocs.mount(document.getElementById('requestDocs'), 'pickup', r.id);
 
@@ -266,3 +268,19 @@ quoteForm.addEventListener('submit', async (e) => {
     sendQuoteBtn.disabled = false;
   }
 });
+
+// The AI photo check (ai-check.js) can fill the quote with the materials it
+// saw: they replace empty lines and lines that only say "Not sure".
+window.SEQuote = {
+  fillMaterials(materials) {
+    [...quoteLines.querySelectorAll('.quote-line')].forEach((line) => {
+      const [material, rate] = line.querySelectorAll('input');
+      if (!rate.value && (!material.value.trim() || /^Not sure/i.test(material.value))) line.remove();
+    });
+    const have = new Set([...quoteLines.querySelectorAll('.quote-line input:first-child')].map((i) => i.value.trim().toLowerCase()));
+    materials.filter((m) => !have.has(m.trim().toLowerCase()))
+      .forEach((material) => quoteLines.appendChild(buildQuoteLine({ material, rate: '', unit: 'per kg' })));
+    const firstEmpty = [...quoteLines.querySelectorAll('.quote-line')].map((l) => l.querySelectorAll('input')[1]).find((i) => !i.value);
+    if (firstEmpty) firstEmpty.focus();
+  },
+};

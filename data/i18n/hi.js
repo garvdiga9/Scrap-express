@@ -508,6 +508,17 @@ const HI = {
   'Total: {kg} ✓': 'कुल: {kg} ✓',
   'Total: {kg} (minimum is {n} kg)': 'कुल: {kg} (कम से कम {n} किलो)',
 
+  // "Not sure what my scrap is"
+  "I'm not sure what my scrap is or how much there is": 'मुझे पक्का नहीं पता कि मेरा स्क्रैप क्या है या कितना है',
+  "Send us photos in the next step. We'll tell you what it is and send a proper quote.": 'अगले चरण में हमें तस्वीरें भेजें। हम बताएंगे कि यह क्या है और सही कोटेशन भेजेंगे।',
+  'What do you have?': 'आपके पास क्या है?',
+  'Optional, in your own words': 'ज़रूरी नहीं, अपने शब्दों में',
+  'e.g. old machines, some wires and metal parts': 'जैसे पुरानी मशीनें, कुछ तार और धातु के पुर्ज़े',
+  "As you're not sure what the scrap is, please add at least one photo: one of the whole lot and a few close-ups. We'll tell you what it is.": 'क्योंकि आपको पक्का नहीं पता कि स्क्रैप क्या है, कृपया कम से कम एक तस्वीर जोड़ें: एक पूरे लॉट की और कुछ पास से। हम बताएंगे कि यह क्या है।',
+  'As you are not sure what the scrap is, please add at least one photo of it.': 'क्योंकि आपको पक्का नहीं पता कि स्क्रैप क्या है, कृपया उसकी कम से कम एक तस्वीर जोड़ें।',
+  'Company and phone are required.': 'कंपनी और फ़ोन नंबर ज़रूरी हैं।',
+  'Please keep the description under {n} characters.': 'कृपया विवरण {n} अक्षरों से कम रखें।',
+
   // Pickup / form messages
   'Please fill in your company name and phone number.': 'कृपया कंपनी का नाम और फ़ोन नंबर लिखें।',
   'Please tick at least one scrap type.': 'कृपया कम से कम एक स्क्रैप का प्रकार चुनें।',

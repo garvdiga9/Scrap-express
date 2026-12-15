@@ -2251,3 +2251,10 @@ main[tabindex="-1"]:focus { outline: none; }
 .rate-details { font-size: 13px; line-height: 1.45; color: var(--color-text-light); margin: 6px 0 0; padding: 0 22px; }
 .rate-details-lg { font-size: 15px; padding: 0; margin: 6px 0 10px; max-width: 520px; }
 @media (max-width: 600px) { .rate-card .rate-details { font-size: 12px; padding: 0 12px; } }
+
+/* Pickup form: "not sure what my scrap is" */
+.not-sure-box { margin: 0 0 18px; padding: 12px 14px; border: 1.5px dashed var(--color-border); border-radius: 10px; background: #f8fafc; }
+.not-sure-check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; line-height: 1.45; }
+.not-sure-check input { width: 20px; height: 20px; flex: none; margin: 2px 0 0; accent-color: var(--color-primary); }
+.not-sure-check small { display: block; color: var(--color-text-light); font-weight: 400; margin-top: 2px; }
+.not-sure-box .other-scrap { margin-top: 12px; }

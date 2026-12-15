@@ -15,10 +15,15 @@ const push = require('../lib/push');
 const live = require('../lib/live');
 const analytics = require('../lib/analytics');
 const notify = require('../lib/notify');
+const aiCheck = require('../lib/ai-check');
 
 const OTHER = 'Other';
 const MAX_OTHER_LENGTH = 100;
 const MAX_COMPANY = 200;
+// "Not sure": the customer doesn't know what the scrap is or how much, and
+// sends photos for us to tell them (stored as "Not sure: <their words>").
+const NOT_SURE = 'Not sure';
+const NOT_SURE_QUANTITY = 'Not sure';
 
 // A number plus a unit ("2", "tonnes") → { quantity, unit, kg }, or null.
 function parseQuantity(value, unit) {
@@ -35,6 +40,18 @@ const formatTotal = (kg) => (kg >= 1000 ? `${+(kg / 1000).toFixed(2)} tonnes` : 
 // Returns { companyName, phone, scrapType, quantity, itemQuantities } or { error }.
 function parseStepOne(body) {
   const companyName = String(body.companyName ?? '').trim().slice(0, MAX_COMPANY);
+  if (ticked(body.notSure)) {
+    if (!companyName || !body.phone) return { error: 'Company and phone are required.' };
+    const phone = cleanPhone(body.phone);
+    if (!phone) return { error: PHONE_ERROR };
+    const words = String(body.notSureText ?? '').trim().replace(/\s+/g, ' ');
+    if (words.length > MAX_OTHER_LENGTH) {
+      return { error: `Please keep the description under ${MAX_OTHER_LENGTH} characters.` };
+    }
+    return {
+      companyName, phone, scrapType: words ? `${NOT_SURE}: ${words}` : NOT_SURE, quantity: NOT_SURE_QUANTITY, itemQuantities: null, notSure: true,
+    };
+  }
   // A business can tick several scrap types. Also accept the older single
   // `scrapType` field so a page cached before this change still submits.
   const submitted = body.scrapTypes ?? body.scrapType;
@@ -160,6 +177,10 @@ router.post('/', spam.limit('pickup', { max: 10 }), media.acceptMedia, spam.hone
     companyName, phone, scrapType, quantity, itemQuantities,
   } = step;
   if (!name) return res.status(400).json({ error: 'Please enter the contact person\'s name.' });
+  // We can only tell what it is from photos.
+  if (step.notSure && !(req.media || []).some((f) => f.kind === 'photo')) {
+    return res.status(400).json({ error: 'As you are not sure what the scrap is, please add at least one photo of it.' });
+  }
   if (!req.body.acceptTerms) {
     return res.status(400).json({ error: 'Please accept the Pickup Rules. If you don\'t see the tick-box, refresh this page.' });
   }
@@ -230,6 +251,7 @@ router.post('/', spam.limit('pickup', { max: 10 }), media.acceptMedia, spam.hone
     live.publish('requests');
     analytics.record('quote_request', analytics.pageFrom(req));
     notify.quietly('received', requestId);
+    if (files) aiCheck.runQuietly('pickup', requestId);
     push.quietly(push.notifyAdmins({
       important: true, // also emailed to the owner (lib/admin-email.js)
       title: `New ${deliveryMode === 'self' ? 'drop-off' : 'pickup'} request #${requestId} 📦`,

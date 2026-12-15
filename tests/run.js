@@ -38,6 +38,44 @@ const waMock = require('http').createServer((req, res) => {
   });
 }).listen(WA_PORT);
 
+// A stand-in for the AI API (lib/ai-check.js), so the AI photo check runs
+// without calling the real service. It answers from what it was sent:
+// "Not sure" requests get a suggestion, copper requests a mismatch, notes
+// containing FAIL-AI an error. It insists on the settings the site must send.
+const AI_PORT = Number(PORT) + 2;
+const aiMock = require('http').createServer((req, res) => {
+  let raw = '';
+  req.on('data', (c) => { raw += c; });
+  req.on('end', () => {
+    res.setHeader('Content-Type', 'application/json');
+    let body = {};
+    try { body = JSON.parse(raw); } catch (err) { /* ignore */ }
+    const content = (body.messages && body.messages[0] && body.messages[0].content) || [];
+    const images = content.filter((b) => b.type === 'image').length;
+    const text = content.filter((b) => b.type === 'text').map((b) => b.text).join(' ');
+    const formatOk = body.output_config && body.output_config.format && body.output_config.format.type === 'json_schema';
+    if (!req.url.startsWith('/v1/messages') || !formatOk || body.fallbacks !== 'default' || !images || text.includes('FAIL-AI')) {
+      res.statusCode = 400;
+      return res.end(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'Test AI refused this request' } }));
+    }
+    const notSure = text.includes('ticked "Not sure"');
+    const copper = /Scrap types the customer chose:.*Copper/.test(text);
+    const result = {
+      materials: [{ name: 'Iron (Loha)', confidence: 'high', evidence: 'rusty angles and pipes', share: 'most of it' }],
+      matches_customer: notSure ? 'customer_not_sure' : (copper ? 'no' : 'yes'),
+      mismatch_note: copper ? 'The photos show iron, not copper.' : '',
+      quantity_guess: 'about 300-600 kg',
+      summary: `Checked ${images} photo${images === 1 ? '' : 's'}.`,
+      check_on_site: ['Look for hidden copper wire'],
+      photo_quality: 'good',
+    };
+    res.end(JSON.stringify({
+      id: 'msg_test', type: 'message', role: 'assistant', model: body.model, content: [{ type: 'text', text: JSON.stringify(result) }],
+      stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1500 * images, output_tokens: 200 },
+    }));
+  });
+}).listen(AI_PORT);
+
 const env = {
   ...process.env,
   PORT,
@@ -53,6 +91,9 @@ const env = {
   WHATSAPP_VERIFY_TOKEN: 'test-verify-token',
   WHATSAPP_APP_SECRET: 'test-app-secret',
   // Email "sends" into memory (lib/mailer.js), never to Gmail.
+  AI_API_BASE: `http://localhost:${AI_PORT}`,
+  ANTHROPIC_API_KEY: 'test-key',
+  AI_PHOTO_CHECK: '',
   SMTP_HOST: 'test',
   SMTP_USER: 'website@example.com',
   SMTP_PASS: 'test',
@@ -95,6 +136,7 @@ async function waitForServer() {
   } finally {
     server.kill();
     waMock.close();
+    aiMock.close();
   }
   if (code !== 0 && process.env.CI) console.log(`\n--- server log ---\n${serverLog.slice(-4000)}`);
   process.exit(code);

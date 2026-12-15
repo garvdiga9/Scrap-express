@@ -801,3 +801,27 @@ CREATE TABLE IF NOT EXISTS email_messages (
   created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_email_messages_created ON email_messages(created_at DESC);
+
+-- AI photo check (lib/ai-check.js): an AI looks at a request's photos and
+-- says what the scrap seems to be and whether it matches what the customer
+-- wrote. Advice only; the owner marks each check right or wrong, which shows
+-- how often it can be trusted. One row per request (re-checking replaces it).
+CREATE TABLE IF NOT EXISTS ai_checks (
+  id SERIAL PRIMARY KEY,
+  request_type VARCHAR(20) NOT NULL CHECK (request_type IN ('pickup', 'demolition')),
+  request_id INT NOT NULL,
+  status VARCHAR(10) NOT NULL CHECK (status IN ('running', 'done', 'failed', 'no_photos')),
+  model VARCHAR(60),
+  result JSONB,
+  error TEXT,
+  photos_used INT NOT NULL DEFAULT 0,
+  input_tokens INT,
+  output_tokens INT,
+  verdict VARCHAR(10) CHECK (verdict IN ('right', 'partly', 'wrong')),
+  verdict_note VARCHAR(300),
+  verdict_by VARCHAR(150),
+  verdict_at TIMESTAMP,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  UNIQUE (request_type, request_id)
+);
