@@ -68,6 +68,12 @@
 
 <!-- Always-visible WhatsApp and call buttons -->
 <div class="float-contact">
+  <% if (locals.chatEnabled) { %>
+  <button type="button" class="float-btn float-chat" id="chatOpen" aria-controls="chatPanel" aria-expanded="false" aria-label="Ask us a question">
+    <span class="float-label">Ask us a question</span>
+    <svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg>
+  </button>
+  <% } %>
   <a href="https://wa.me/919818826333?text=<%= encodeURIComponent('Hi Scrap Express, I would like a quote for a bulk scrap pickup.') %>"
      class="float-btn float-whatsapp" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
     <span class="float-label">Chat on WhatsApp</span>
@@ -78,6 +84,35 @@
     <svg class="icon"><use href="#icon-phone"/></svg>
   </a>
 </div>
+
+<% if (locals.chatEnabled) { %>
+<!-- Chat helper (public/js/chat.js, lib/chat.js) -->
+<section class="chat-panel" id="chatPanel" hidden aria-labelledby="chatTitle">
+  <header class="chat-head">
+    <span class="chat-head-icon"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg></span>
+    <div>
+      <h2 id="chatTitle">Ask us anything</h2>
+      <p>Rates, areas, pickups. Write in Hindi or English.</p>
+    </div>
+    <button type="button" class="chat-close" id="chatClose" aria-label="Close chat"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+  </header>
+  <div class="chat-log" id="chatLog" role="log" aria-live="polite">
+    <p class="chat-msg chat-bot">Hello! Tell me what scrap you have and roughly how much, and I'll help you get a quote. You can also ask about our rates or areas.</p>
+  </div>
+  <div class="chat-starters" id="chatStarters">
+    <button type="button" data-starter>What rates do you pay?</button>
+    <button type="button" data-starter>I want to sell scrap</button>
+    <button type="button" data-starter>I don't know what my scrap is</button>
+    <button type="button" data-starter>Do you come to my area?</button>
+  </div>
+  <form class="chat-form" id="chatForm" novalidate>
+    <label class="sr-only" for="chatInput">Your message</label>
+    <textarea id="chatInput" rows="1" maxlength="1000" placeholder="Type your message…" autocomplete="off"></textarea>
+    <button type="submit" class="chat-send" id="chatSend" aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#icon-send"/></svg></button>
+  </form>
+  <p class="chat-note">Answers come from an AI helper and can be wrong. Our team confirms every rate in your quote.</p>
+</section>
+<% } %>
 
 <button id="backToTop" class="back-to-top" aria-label="Back to top">
   <svg class="icon"><use href="#icon-arrow-up"/></svg>
@@ -90,5 +125,6 @@
 <script src="/js/quote-actions.js"></script>
 <script src="/js/callback.js"></script>
 <script src="/js/main.js"></script>
+<% if (locals.chatEnabled) { %><script src="/js/chat.js"></script><% } %>
 </body>
 </html>

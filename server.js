@@ -220,6 +220,7 @@ app.use('/api/subscribe', express.urlencoded({ extended: false }), subscribeRout
 app.use('/api/location', locationRouter);
 app.use('/api/quote', quoteRouter);
 app.use('/api/callback', express.urlencoded({ extended: false }), callbackRouter);
+app.use('/api/chat', require('./routes/chat')); // website chat helper
 app.use('/api/rates', ratesRouter);
 app.use('/api/pickup', pickupRouter);
 app.use('/api/demolition', demolitionRouter);
@@ -233,6 +234,7 @@ app.use('/api/admin', require('./routes/admin-tax')); // bills and GST papers
 app.use('/api/admin', require('./routes/admin-whatsapp')); // automatic WhatsApp
 app.use('/api/admin', require('./routes/admin-email')); // email log and owner alerts
 app.use('/api/admin', require('./routes/admin-ai')); // AI photo check
+app.use('/api/admin', require('./routes/admin-chats')); // website chat conversations
 app.use('/api/staff', require('./routes/staff'));
 app.use('/api/lots', express.urlencoded({ extended: false }), lotsRouter);
 app.use('/api/customer', customerRouter);
@@ -263,6 +265,7 @@ app.use(async (req, res, next) => {
   res.locals.canonicalUrl = res.locals.lang === 'hi' ? res.locals.hindiUrl : res.locals.englishUrl;
   res.locals.customer = null;
   res.locals.loginEnabled = firebase.enabled;
+  res.locals.chatEnabled = require('./lib/chat').enabled;
   // For the "daily rates" sign-up box in the footer (cached, see lib/settings).
   res.locals.whatsappChannelUrl = await updates.getSettings()
     .then((s) => s.whatsappChannelUrl).catch(() => '');

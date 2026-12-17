@@ -60,6 +60,7 @@ function renderDemolitionRequests() {
       mediaBtn.addEventListener('click', () => {
         document.getElementById('mediaDialogTitle').textContent = `Full Clearance #${r.id} · ${r.name}`;
         renderMediaGallery(document.getElementById('mediaDialogBody'), r.media);
+        window.SEAiCheck.mount(document.getElementById('mediaDialogAi'), r, 'demolition');
         mediaDialog.showModal();
       });
       mediaTd.appendChild(mediaBtn);

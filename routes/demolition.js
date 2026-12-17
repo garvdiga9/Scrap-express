@@ -11,6 +11,7 @@ const push = require('../lib/push');
 const live = require('../lib/live');
 const analytics = require('../lib/analytics');
 const notify = require('../lib/notify');
+const aiCheck = require('../lib/ai-check');
 
 // POST /api/demolition - public: ask for a Full Clearance (what the trade
 // calls "demolition"): we take everything that sells as scrap from a
@@ -60,8 +61,9 @@ router.post('/', spam.limit('demolition', { max: 10 }), media.acceptMedia, spam.
         site.pincode, site.latitude, site.longitude, RULES_VERSION, area, ticked(req.body.marketingOptIn),
       ]
     );
-    await media.saveForRequest(req, 'demolition', rows[0].id)
-      .catch((err) => console.error('saving demolition media failed', err));
+    const files = await media.saveForRequest(req, 'demolition', rows[0].id)
+      .catch((err) => { console.error('saving demolition media failed', err); return 0; });
+    if (files) aiCheck.runQuietly('demolition', rows[0].id);
     live.requestChanged(customerId);
     analytics.record('demolition_request', analytics.pageFrom(req));
     notify.clearanceQuietly('received', rows[0].id);

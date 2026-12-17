@@ -127,38 +127,47 @@ const TOKEN_RE = /^[a-f0-9]{48}$/;
 
 // POST /api/pickup/lead - step 1, saved straight away. Sending step 1 again
 // with the same token (the customer went back and changed it) updates it.
+// Saves step 1 as a lead (or updates the lead with this token). Also used by
+// the website chat helper (lib/chat.js), with source 'chat'.
+// Returns { token, created } or { tooMany: true }.
+async function saveLead(step, { token, customerId, ip, source = 'form' }) {
+  const values = [step.companyName, step.phone, step.scrapType, step.quantity,
+    step.itemQuantities && JSON.stringify(step.itemQuantities), customerId || null];
+  if (TOKEN_RE.test(String(token || ''))) {
+    const { rowCount } = await pool.query(
+      `UPDATE pickup_leads SET company_name = $1, phone = $2, scrap_type = $3, approx_quantity = $4,
+              item_quantities = $5, customer_id = COALESCE($6, customer_id), updated_at = NOW()
+       WHERE token = $7 AND completed_at IS NULL`,
+      [...values, token]
+    );
+    if (rowCount) {
+      live.publish('requests');
+      return { token, created: false };
+    }
+  }
+  if (tooManyLeads(ip)) return { tooMany: true };
+  const newToken = crypto.randomBytes(24).toString('hex');
+  await pool.query(
+    `INSERT INTO pickup_leads (company_name, phone, scrap_type, approx_quantity, item_quantities, customer_id, token, source)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [...values, newToken, source]
+  );
+  live.publish('requests');
+  return { token: newToken, created: true };
+}
+
 router.post('/lead', spam.limit('pickup-lead', { max: 40 }), spam.honeypot((req, res) => res.status(201).json({ leadToken: require('crypto').randomBytes(24).toString('hex') })), async (req, res) => {
   const step = parseStepOne(req.body);
   if (step.error) return res.status(400).json({ error: step.error });
   const customerId = (req.session && req.session.customerId) || null;
-  const values = [step.companyName, step.phone, step.scrapType, step.quantity,
-    step.itemQuantities && JSON.stringify(step.itemQuantities), customerId];
   try {
-    const token = String(req.body.leadToken || '');
-    if (TOKEN_RE.test(token)) {
-      const { rowCount } = await pool.query(
-        `UPDATE pickup_leads SET company_name = $1, phone = $2, scrap_type = $3, approx_quantity = $4,
-                item_quantities = $5, customer_id = COALESCE($6, customer_id), updated_at = NOW()
-         WHERE token = $7 AND completed_at IS NULL`,
-        [...values, token]
-      );
-      if (rowCount) {
-        live.publish('requests');
-        return res.json({ leadToken: token });
-      }
-    }
-    if (tooManyLeads(req.ip)) {
+    const saved = await saveLead(step, { token: req.body.leadToken, customerId, ip: req.ip });
+    if (saved.tooMany) {
       return res.status(429).json({ error: 'Too many requests from your connection. Please call us on +91 98188 26333.' });
     }
-    const newToken = crypto.randomBytes(24).toString('hex');
-    await pool.query(
-      `INSERT INTO pickup_leads (company_name, phone, scrap_type, approx_quantity, item_quantities, customer_id, token)
-       VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-      [...values, newToken]
-    );
-    live.publish('requests');
+    if (!saved.created) return res.json({ leadToken: saved.token });
     analytics.record('lead', analytics.pageFrom(req));
-    res.status(201).json({ leadToken: newToken });
+    res.status(201).json({ leadToken: saved.token });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Something went wrong. Please try again or call us directly.' });
@@ -284,3 +293,6 @@ router.post('/', spam.limit('pickup', { max: 10 }), media.acceptMedia, spam.hone
 });
 
 module.exports = router;
+// For the chat helper (lib/chat.js): the same checks and lead saving as the form.
+module.exports.parseStepOne = parseStepOne;
+module.exports.saveLead = saveLead;

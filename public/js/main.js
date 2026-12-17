@@ -942,6 +942,57 @@ if (pickupForm) pickupForm.addEventListener('submit', async (e) => {
   }
 });
 
+/* Filled in from the chat helper (public/js/chat.js): the details the
+   customer gave in the chat, for them to check, add photos and send. */
+function fillFromChat() {
+  if (!pickupForm || !stepNextBtn) return false;
+  let saved = null;
+  try {
+    saved = JSON.parse(sessionStorage.getItem('se-chat-prefill') || 'null');
+    sessionStorage.removeItem('se-chat-prefill');
+  } catch (err) { return false; }
+  if (!saved || !saved.fields) return false;
+  const f = saved.fields;
+  const fire = (el) => {
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  const setValue = (name, value) => {
+    const el = pickupForm.elements[name];
+    if (!el || el instanceof RadioNodeList || value == null || value === '') return;
+    el.value = value;
+    fire(el);
+  };
+  ['companyName', 'phone', 'name', 'email', 'building', 'street', 'landmark', 'pincode', 'city', 'state', 'notes',
+    'businessType', 'scrapLocation', 'area', 'otherArea'].forEach((key) => setValue(key, f[key]));
+  if (notSureBox) {
+    notSureBox.checked = f.notSure === 'yes';
+    fire(notSureBox);
+  }
+  setValue('notSureText', f.notSureText);
+  if (Array.isArray(f.scrapTypes)) {
+    (f.itemQuantities || []).forEach((item) => itemQuantityValues.set(item.type, { quantity: item.quantity, unit: item.unit }));
+    pickupForm.querySelectorAll('input[name="scrapTypes"]').forEach((box) => {
+      box.checked = f.scrapTypes.includes(box.value);
+      fire(box);
+    });
+    setValue('otherScrapType', f.otherScrapType);
+    setValue('quantity', f.quantity);
+    setValue('quantityUnit', f.quantityUnit);
+    renderItemQuantities();
+  }
+  if (saved.leadToken) {
+    leadTokenInput.value = saved.leadToken;
+    try { sessionStorage.setItem(LEAD_KEY, saved.leadToken); } catch (err) { /* private mode */ }
+  }
+  showStep(1, { focus: false });
+  showAlert(formAlert, 'We filled this in from your chat. Please check it, then press Continue to add photos.', 'success');
+  pickupForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return true;
+}
+window.SEFillPickupForm = fillFromChat;
+fillFromChat();
+
 /* ---------- Demolition quote form submission ---------- */
 const demolitionForm = document.getElementById('demolitionForm');
 const demolitionAlert = document.getElementById('demolitionAlert');

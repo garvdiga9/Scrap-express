@@ -272,7 +272,7 @@ router.delete('/requests/:id', requireAdmin, async (req, res) => {
 router.get('/leads', requireAdmin, async (req, res) => {
   try {
     const { rows } = await pool.query(
-      `SELECT id, company_name, phone, scrap_type, approx_quantity, item_quantities, customer_id, created_at, updated_at
+      `SELECT id, company_name, phone, scrap_type, approx_quantity, item_quantities, customer_id, source, created_at, updated_at
        FROM pickup_leads WHERE completed_at IS NULL
        ORDER BY updated_at DESC LIMIT 100`
     );

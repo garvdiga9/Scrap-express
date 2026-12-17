@@ -1,12 +1,13 @@
 // Admin: the AI photo check of a request (lib/ai-check.js). Mounted at /api/admin.
-//   GET  /ai-check/pickup/:id          the latest check, whether it is on, accuracy so far
-//   POST /ai-check/pickup/:id/run      check (again) now
-//   PUT  /ai-check/pickup/:id/verdict  { verdict: right|partly|wrong, note } was the AI right?
+// :type is pickup or demolition (Full Clearance).
+//   GET  /ai-check/:type/:id          the latest check, whether it is on, accuracy so far
+//   POST /ai-check/:type/:id/run      check (again) now
+//   PUT  /ai-check/:type/:id/verdict  { verdict: right|partly|wrong, note } was the AI right?
 const router = require('express').Router();
 const { requireAdmin } = require('../middleware/auth');
 const aiCheck = require('../lib/ai-check');
 
-const TYPES = ['pickup'];
+const TYPES = aiCheck.TYPES;
 const VERDICTS = ['right', 'partly', 'wrong'];
 
 function parse(req, res) {
@@ -22,7 +23,7 @@ router.get('/ai-check/:type/:id', requireAdmin, async (req, res) => {
   const p = parse(req, res);
   if (!p) return;
   try {
-    res.json({ enabled: aiCheck.enabled, check: await aiCheck.get(p.type, p.id), accuracy: await aiCheck.accuracy() });
+    res.json({ enabled: aiCheck.enabled, videos: aiCheck.videosReadable, check: await aiCheck.get(p.type, p.id), accuracy: await aiCheck.accuracy() });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Could not load the AI check.' });

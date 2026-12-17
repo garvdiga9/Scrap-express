@@ -38,10 +38,48 @@ const waMock = require('http').createServer((req, res) => {
   });
 }).listen(WA_PORT);
 
-// A stand-in for the AI API (lib/ai-check.js), so the AI photo check runs
-// without calling the real service. It answers from what it was sent:
-// "Not sure" requests get a suggestion, copper requests a mismatch, notes
-// containing FAIL-AI an error. It insists on the settings the site must send.
+// A stand-in for the AI API (lib/ai.js), so the AI photo check and the chat
+// helper run without calling the real service. It answers from what it was
+// sent. Photo check: "Not sure" requests get a suggestion, copper requests a
+// mismatch, Full Clearance "not_applicable", notes containing FAIL-AI an
+// error. Chat: BOOK gives booking details, CALLME a call back, CLEAR a Full
+// Clearance, FAIL-AI an error, anything else a plain answer. It insists on
+// the settings the site must send.
+const chatDetails = (more = {}) => ({
+  company_name: '', contact_name: '', phone: '', email: '', not_sure: false, not_sure_text: '', items: [],
+  building: '', street: '', landmark: '', pincode: '', city: '', state: '', area: '', business_type: '', scrap_location: '', notes: '', ...more,
+});
+function chatAnswer(body) {
+  const last = String(body.messages[body.messages.length - 1].content);
+  const cached = Array.isArray(body.system) && body.system[0].cache_control && body.system[0].cache_control.type === 'ephemeral';
+  if (!cached || body.output_config.effort !== 'low' || last.includes('FAIL-AI')) return null;
+  if (last.includes('BOOK')) {
+    return {
+      reply: 'Thanks! Tap the button below to open the booking form.',
+      next_step: 'ready_to_book',
+      callback_topic: '',
+      details: chatDetails({
+        company_name: 'Test Chat Co', contact_name: 'Test Chat Person', phone: '98111 22233',
+        items: [{ type: 'Iron & Steel', other_text: '', quantity: '300', unit: 'kg' }],
+        street: 'Okhla Phase 2', area: 'okhla industrial area', pincode: '110020',
+      }),
+    };
+  }
+  if (last.includes('CALLME')) {
+    return {
+      reply: 'We will call you back.', next_step: 'wants_callback', callback_topic: 'Wants copper rates',
+      details: chatDetails({ company_name: 'Test Chat Call Co', contact_name: 'Test Chat Caller', phone: '9811122233' }),
+    };
+  }
+  if (last.includes('CLEAR')) {
+    return {
+      reply: 'Please use the Full Clearance form.', next_step: 'full_clearance', callback_topic: '', details: chatDetails(),
+    };
+  }
+  return {
+    reply: `Hello from the test helper (${body.messages.length} messages).`, next_step: 'chatting', callback_topic: '', details: chatDetails(),
+  };
+}
 const AI_PORT = Number(PORT) + 2;
 const aiMock = require('http').createServer((req, res) => {
   let raw = '';
@@ -50,29 +88,38 @@ const aiMock = require('http').createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json');
     let body = {};
     try { body = JSON.parse(raw); } catch (err) { /* ignore */ }
-    const content = (body.messages && body.messages[0] && body.messages[0].content) || [];
-    const images = content.filter((b) => b.type === 'image').length;
-    const text = content.filter((b) => b.type === 'text').map((b) => b.text).join(' ');
-    const formatOk = body.output_config && body.output_config.format && body.output_config.format.type === 'json_schema';
-    if (!req.url.startsWith('/v1/messages') || !formatOk || body.fallbacks !== 'default' || !images || text.includes('FAIL-AI')) {
+    const refuse = () => {
       res.statusCode = 400;
       return res.end(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'Test AI refused this request' } }));
+    };
+    const answer = (result, inputTokens) => res.end(JSON.stringify({
+      id: 'msg_test', type: 'message', role: 'assistant', model: body.model, content: [{ type: 'text', text: JSON.stringify(result) }],
+      stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: inputTokens, output_tokens: 200 },
+    }));
+    const formatOk = body.output_config && body.output_config.format && body.output_config.format.type === 'json_schema';
+    if (!req.url.startsWith('/v1/messages') || !formatOk || body.fallbacks !== 'default' || !Array.isArray(body.messages)) return refuse();
+    if (Array.isArray(body.system)) {
+      const reply = chatAnswer(body);
+      return reply ? answer(reply, 3000) : refuse();
     }
+    const content = (body.messages[0] && body.messages[0].content) || [];
+    const images = content.filter((b) => b.type === 'image').length;
+    const text = content.filter((b) => b.type === 'text').map((b) => b.text).join(' ');
+    if (!images || text.includes('FAIL-AI')) return refuse();
     const notSure = text.includes('ticked "Not sure"');
+    const clearance = text.includes('FULL CLEARANCE');
     const copper = /Scrap types the customer chose:.*Copper/.test(text);
+    const stills = (text.match(/Still \d+ from/g) || []).length;
     const result = {
       materials: [{ name: 'Iron (Loha)', confidence: 'high', evidence: 'rusty angles and pipes', share: 'most of it' }],
-      matches_customer: notSure ? 'customer_not_sure' : (copper ? 'no' : 'yes'),
+      matches_customer: clearance ? 'not_applicable' : (notSure ? 'customer_not_sure' : (copper ? 'no' : 'yes')),
       mismatch_note: copper ? 'The photos show iron, not copper.' : '',
       quantity_guess: 'about 300-600 kg',
-      summary: `Checked ${images} photo${images === 1 ? '' : 's'}.`,
+      summary: `Checked ${images} photo${images === 1 ? '' : 's'}${stills ? ` (${stills} from videos)` : ''}.`,
       check_on_site: ['Look for hidden copper wire'],
       photo_quality: 'good',
     };
-    res.end(JSON.stringify({
-      id: 'msg_test', type: 'message', role: 'assistant', model: body.model, content: [{ type: 'text', text: JSON.stringify(result) }],
-      stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1500 * images, output_tokens: 200 },
-    }));
+    answer(result, 1500 * images);
   });
 }).listen(AI_PORT);
 
@@ -94,6 +141,7 @@ const env = {
   AI_API_BASE: `http://localhost:${AI_PORT}`,
   ANTHROPIC_API_KEY: 'test-key',
   AI_PHOTO_CHECK: '',
+  AI_CHAT: '',
   SMTP_HOST: 'test',
   SMTP_USER: 'website@example.com',
   SMTP_PASS: 'test',

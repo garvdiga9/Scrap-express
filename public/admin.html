@@ -95,6 +95,7 @@
         <button class="tab-btn" data-tab="requests" data-title="Pickup Requests">Pickup <span class="tab-long">Requests</span> <span class="tab-count" id="pickupCount" hidden></span></button>
         <button class="tab-btn" data-tab="demolition" data-title="Full Clearance Requests">Full Clearance <span class="tab-long">Requests</span> <span class="tab-count" id="demolitionCount" hidden></span></button>
         <button class="tab-btn" data-tab="callbacks" data-title="Call Backs">Call Backs <span class="tab-count" id="callbackCount" hidden></span></button>
+        <button class="tab-btn" data-tab="chats" data-title="Website Chats">Chats <span class="tab-count" id="chatCount" hidden></span></button>
         <button class="tab-btn" data-tab="grievances" data-title="Complaints">Complaints <span class="tab-count" id="grievanceCount" hidden></span></button>
       </div>
     </div>
@@ -507,6 +508,24 @@
     </section>
 
     <!-- Complaints (Grievance Officer) tab -->
+    <!-- Website chats tab (public/js/admin/chats.js) -->
+    <section class="tab-panel" id="tab-chats">
+      <div class="panel-head">
+        <h2>Website Chats</h2>
+      </div>
+      <p class="admin-card-hint" id="chatsIntro">Conversations with the chat helper on the website. When a customer gives their details, they also appear as an unfinished request (marked "from the chat") until they send the booking form.</p>
+      <div class="table-wrap">
+        <table class="admin-table" id="chatsTable">
+          <thead>
+            <tr><th>Last message</th><th>Customer</th><th>First question</th><th>Messages</th><th>Result</th><th></th></tr>
+          </thead>
+          <tbody id="chatsBody">
+            <tr><td colspan="6" class="table-empty">Loading chats…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="tab-panel" id="tab-grievances">
       <div class="panel-head">
         <h2>Complaints</h2>
@@ -958,12 +977,21 @@
 </dialog>
 
 <!-- Demolition request photos & videos -->
+<dialog class="request-dialog" id="chatDialog" aria-labelledby="chatDialogTitle">
+  <div class="dialog-head">
+    <h2 id="chatDialogTitle">Chat</h2>
+    <button type="button" class="dialog-close" id="chatDialogClose" aria-label="Close">&times;</button>
+  </div>
+  <div id="chatDialogBody"></div>
+</dialog>
+
 <dialog class="request-dialog" id="mediaDialog" aria-labelledby="mediaDialogTitle">
   <div class="dialog-head">
     <h2 id="mediaDialogTitle">Photos &amp; Videos</h2>
     <button type="button" class="dialog-close" id="mediaDialogClose" aria-label="Close">&times;</button>
   </div>
   <section class="media-gallery" id="mediaDialogBody"></section>
+  <section class="docs-panel ai-panel media-dialog-ai" id="mediaDialogAi" hidden></section>
 </dialog>
 
 <script src="/js/push.js"></script>
@@ -996,6 +1024,7 @@
 <script src="/js/admin/bills.js"></script>
 <script src="/js/admin/whatsapp.js"></script>
 <script src="/js/admin/email.js"></script>
+<script src="/js/admin/chats.js"></script>
 <script src="/js/admin/board.js"></script>
 <script src="/js/admin/ratings.js"></script>
 <script src="/js/admin/team.js"></script>

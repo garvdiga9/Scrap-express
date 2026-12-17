@@ -1,6 +1,8 @@
-/* ---------- AI photo check, inside a pickup request (lib/ai-check.js) ----------
+/* ---------- AI photo check of a request (lib/ai-check.js) ----------
    Shows what the AI thinks the scrap is, whether it matches what the customer
-   wrote, and asks us to mark it right or wrong. window.SEAiCheck.mount(el, r). */
+   wrote, and asks us to mark it right or wrong.
+   window.SEAiCheck.mount(el, r, type): type is 'pickup' (inside the request)
+   or 'demolition' (Full Clearance, under its photos). */
 (() => {
   const MATCH = {
     yes: ['Matches what the customer wrote', 'ai-ok'],
@@ -8,11 +10,12 @@
     no: ['Does not match what the customer wrote', 'ai-bad'],
     cannot_tell: ['Can\'t tell from the photos', 'ai-warn'],
     customer_not_sure: ['Customer was not sure: AI suggestion below', 'ai-info'],
+    not_applicable: ['Full Clearance: what the AI sees', 'ai-info'],
   };
   const CONFIDENCE = { high: 'sure', medium: 'fairly sure', low: 'not sure' };
   const VERDICT = { right: 'Right', partly: 'Partly right', wrong: 'Wrong' };
 
-  let current = { el: null, r: null };
+  let current = { el: null, r: null, type: 'pickup' };
 
   const make = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -38,7 +41,8 @@
     return `So far the AI was right ${a.right} of ${marked} times you marked${a.partly ? ` (partly right ${a.partly})` : ''}.`;
   }
 
-  function draw(el, r, data) {
+  function draw(el, r, data, type) {
+    const base = `/api/admin/ai-check/${type}/${r.id}`;
     el.innerHTML = '';
     el.hidden = false;
     const head = make('div', 'ai-head');
@@ -46,7 +50,7 @@
     el.append(head);
 
     if (!data.enabled) {
-      el.append(make('p', 'admin-card-hint', 'Off. When it is switched on, an AI looks at the customer\'s photos and tells you what the scrap seems to be and whether it matches what they wrote. To switch it on, add ANTHROPIC_API_KEY on the server (see the To do list).'));
+      el.append(make('p', 'admin-card-hint', 'Off. When it is switched on, an AI looks at the customer\'s photos and videos and tells you what the scrap seems to be and whether it matches what they wrote. To switch it on, add ANTHROPIC_API_KEY on the server (see the To do list).'));
       return;
     }
     const c = data.check;
@@ -56,15 +60,16 @@
       runBtn.disabled = true;
       runBtn.textContent = 'Checking… (up to a minute)';
       try {
-        const fresh = await call('POST', `/api/admin/ai-check/pickup/${r.id}/run`);
-        draw(el, r, { ...data, ...fresh });
+        const fresh = await call('POST', `${base}/run`);
+        draw(el, r, { ...data, ...fresh }, type);
       } catch (err) {
         runBtn.disabled = false;
         runBtn.textContent = 'Check Again';
         el.append(make('p', 'form-alert error', err.message));
       }
     });
-    if (!(r.media || []).some((m) => m.kind === 'photo')) {
+    const media = r.media || [];
+    if (!media.some((m) => m.kind === 'photo' || (data.videos && m.kind === 'video'))) {
       el.append(make('p', 'admin-card-hint', 'No photos on this request, so there is nothing to check. Ask the customer to send some on WhatsApp.'));
       return;
     }
@@ -79,7 +84,7 @@
       return;
     }
     if (c.status === 'no_photos') {
-      el.append(make('p', 'admin-card-hint', 'None of the photos could be read (iPhone HEIC photos are skipped). Ask for JPG photos on WhatsApp.'));
+      el.append(make('p', 'admin-card-hint', 'None of the photos or videos could be read (iPhone HEIC photos are skipped). Ask for JPG photos on WhatsApp.'));
       return;
     }
     if (c.status === 'failed') {
@@ -92,6 +97,7 @@
     el.append(make('p', `ai-match ${matchClass}`, matchText));
     if (res.mismatch_note) el.append(make('p', 'ai-note', res.mismatch_note));
     if (res.summary) el.append(make('p', 'ai-summary', res.summary));
+    if (c.videos_used) el.append(make('p', 'admin-card-hint', `Looked at ${c.photos_used} pictures, including stills from ${c.videos_used === 1 ? 'the video' : `${c.videos_used} videos`}.`));
 
     const list = make('ul', 'ai-materials');
     (res.materials || []).forEach((m) => {
@@ -112,7 +118,7 @@
     }
 
     // Put the AI's materials into the quote (handy for "Not sure" requests).
-    if ((res.materials || []).length && window.SEQuote) {
+    if (type === 'pickup' && (res.materials || []).length && window.SEQuote) {
       const use = make('button', 'btn btn-outline btn-sm', 'Use These Materials in the Quote');
       use.type = 'button';
       use.addEventListener('click', () => {
@@ -140,8 +146,8 @@
       b.type = 'button';
       b.addEventListener('click', async () => {
         try {
-          const fresh = await call('PUT', `/api/admin/ai-check/pickup/${r.id}/verdict`, { verdict: key, note: note.value });
-          draw(el, r, { ...data, ...fresh });
+          const fresh = await call('PUT', `${base}/verdict`, { verdict: key, note: note.value });
+          draw(el, r, { ...data, ...fresh }, type);
         } catch (err) {
           verdictBox.append(make('p', 'form-alert error', err.message));
         }
@@ -153,12 +159,12 @@
     el.append(make('p', 'admin-card-hint', 'Advice only. The customer never sees it. Weighing and your own check decide the quote.'));
   }
 
-  async function mount(el, r) {
-    current = { el, r };
+  async function mount(el, r, type = 'pickup') {
+    current = { el, r, type };
     try {
-      const data = await call('GET', `/api/admin/ai-check/pickup/${r.id}`);
+      const data = await call('GET', `/api/admin/ai-check/${type}/${r.id}`);
       if (current.r !== r) return; // another request was opened meanwhile
-      draw(el, r, data);
+      draw(el, r, data, type);
     } catch (err) {
       el.hidden = false;
       el.textContent = `Could not load the AI photo check: ${err.message}`;
@@ -167,7 +173,7 @@
 
   // Refresh after a live update, unless a note is being typed.
   function refresh(r) {
-    if (!current.el || !current.r || current.r.id !== r.id || current.el.contains(document.activeElement)) return;
+    if (!current.el || !current.r || current.type !== 'pickup' || current.r.id !== r.id || current.el.contains(document.activeElement)) return;
     mount(current.el, r);
   }
 

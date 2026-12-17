@@ -825,3 +825,28 @@ CREATE TABLE IF NOT EXISTS ai_checks (
   updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
   UNIQUE (request_type, request_id)
 );
+-- Pictures checked by the AI can include stills from videos.
+ALTER TABLE ai_checks ADD COLUMN IF NOT EXISTS videos_used INT NOT NULL DEFAULT 0;
+
+-- Website chat helper (lib/chat.js): an AI answers customers' questions and
+-- collects their pickup details, then they finish on the booking form.
+-- source: where a lead came from (the form's step 1, or the chat).
+ALTER TABLE pickup_leads ADD COLUMN IF NOT EXISTS source VARCHAR(10) NOT NULL DEFAULT 'form';
+CREATE TABLE IF NOT EXISTS chat_sessions (
+  id SERIAL PRIMARY KEY,
+  token VARCHAR(64) UNIQUE NOT NULL,
+  customer_id INT REFERENCES customers(id) ON DELETE SET NULL,
+  lang VARCHAR(5),
+  first_page VARCHAR(200),
+  messages JSONB NOT NULL DEFAULT '[]',
+  details JSONB NOT NULL DEFAULT '{}',
+  outcome VARCHAR(20),
+  lead_token VARCHAR(64),
+  callback_id INT REFERENCES callback_requests(id) ON DELETE SET NULL,
+  customer_messages INT NOT NULL DEFAULT 0,
+  input_tokens INT NOT NULL DEFAULT 0,
+  output_tokens INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_updated ON chat_sessions(updated_at DESC);

@@ -109,7 +109,7 @@ test('the AI check flags photos that do not match, and the owner marks it', asyn
   assert.equal(again.data.check.verdict, null);
 
   assert.equal((await fetch(`${BASE}/api/admin/ai-check/pickup/${made.data.id}`)).status, 401);
-  assert.equal((await admin.get('/api/admin/ai-check/demolition/1')).status, 404);
+  assert.equal((await admin.get('/api/admin/ai-check/callback/1')).status, 404);
 });
 
 test('a failed AI check is saved with the reason; requests without photos are not checked', async () => {
@@ -128,4 +128,122 @@ test('a failed AI check is saved with the reason; requests without photos are no
   await wait(500);
   const { rows } = await pool.query("SELECT * FROM ai_checks WHERE request_type = 'pickup' AND request_id = $1", [plain.data.id]);
   assert.equal(rows.length, 0);
+});
+
+// A short test video (3 seconds, grey), made with the same video tool.
+function makeVideo() {
+  const ffmpeg = require('ffmpeg-static');
+  const out = require('path').join(require('os').tmpdir(), `se-test-${process.pid}.mp4`);
+  require('child_process').execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=gray:s=160x120:d=3',
+    '-pix_fmt', 'yuv420p', out]);
+  const bytes = require('fs').readFileSync(out);
+  require('fs').rmSync(out, { force: true });
+  return bytes;
+}
+
+test('Full Clearance requests are checked too, with stills from the video', async () => {
+  const form = new FormData();
+  form.append('data', JSON.stringify({
+    name: 'Test AI Clearance', phone: '9811122233', buildingType: 'Office', approxArea: '2,000 sq ft', ...site,
+  }));
+  form.append('photos', new Blob([await photo()], { type: 'image/jpeg' }), 'office.jpg');
+  form.append('videos', new Blob([makeVideo()], { type: 'video/mp4' }), 'walkthrough.mp4');
+  const res = await fetch(`${BASE}/api/demolition`, { method: 'POST', body: form });
+  const made = await res.json();
+  assert.equal(res.status, 201, made.error);
+  try {
+    let check = null;
+    for (let i = 0; i < 80 && !check; i++) {
+      const { rows } = await pool.query("SELECT * FROM ai_checks WHERE request_type = 'demolition' AND request_id = $1 AND status <> 'running'", [made.id]);
+      [check] = rows;
+      if (!check) await wait(100);
+    }
+    assert.equal(check.status, 'done', check.error);
+    assert.equal(check.result.matches_customer, 'not_applicable');
+    assert.equal(check.videos_used, 1);
+    assert.equal(check.photos_used, 4, '1 photo and 3 stills');
+    assert.equal(check.result.summary, 'Checked 4 photos (3 from videos).');
+
+    const admin = await adminLogin();
+    const got = await admin.get(`/api/admin/ai-check/demolition/${made.id}`);
+    assert.equal(got.status, 200);
+    assert.equal(got.data.videos, true);
+    const marked = await admin.put(`/api/admin/ai-check/demolition/${made.id}/verdict`, { verdict: 'partly' });
+    assert.equal(marked.status, 200, marked.data.error);
+  } finally {
+    await pool.query("DELETE FROM ai_checks WHERE request_type = 'demolition' AND request_id = $1", [made.id]);
+    await pool.query("DELETE FROM request_media WHERE request_type = 'demolition' AND request_id = $1", [made.id]);
+    await pool.query('DELETE FROM demolition_requests WHERE id = $1', [made.id]);
+  }
+});
+
+test('the chat helper answers, collects details into an unfinished request, and saves call backs', async () => {
+  const say = async (message, token) => {
+    const res = await fetch(`${BASE}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        token, message, lang: 'en', page: '/rates',
+      }),
+    });
+    return { status: res.status, data: await res.json() };
+  };
+  try {
+    assert.equal((await say('')).status, 400);
+    assert.equal((await say('x'.repeat(1001))).status, 400);
+
+    const first = await say('TEST-CHAT hello, what do you pay for iron?');
+    assert.equal(first.status, 200, first.data.error);
+    assert.match(first.data.token, /^[a-f0-9]{48}$/);
+    assert.equal(first.data.reply, 'Hello from the test helper (1 messages).');
+    assert.equal(first.data.booking, undefined);
+
+    const second = await say('TEST-CHAT BOOK 300 kg iron, Test Chat Co, 9811122233', first.data.token);
+    assert.equal(second.status, 200, second.data.error);
+    assert.equal(second.data.token, first.data.token, 'same conversation');
+    const { fields, leadToken } = second.data.booking;
+    assert.equal(fields.companyName, 'Test Chat Co');
+    assert.deepEqual(fields.scrapTypes, ['Iron & Steel']);
+    assert.equal(fields.quantity, '300');
+    assert.equal(fields.area, 'Okhla Industrial Area', 'matched to our list');
+    assert.match(leadToken, /^[a-f0-9]{48}$/);
+    const { rows: [lead] } = await pool.query('SELECT * FROM pickup_leads WHERE token = $1', [leadToken]);
+    assert.equal(lead.source, 'chat');
+    assert.equal(lead.scrap_type, 'Iron & Steel');
+    assert.equal(lead.approx_quantity, '300 kg');
+
+    // Coming back on another page: the conversation and the form link return.
+    const back = await (await fetch(`${BASE}/api/chat/${first.data.token}`)).json();
+    assert.equal(back.messages.length, 4);
+    assert.equal(back.booking.leadToken, leadToken);
+    assert.equal((await fetch(`${BASE}/api/chat/${'0'.repeat(48)}`)).status, 404);
+
+    const call = await say('TEST-CHAT CALLME please');
+    assert.equal(call.status, 200, call.data.error);
+    assert.equal(call.data.callbackSaved, true);
+    const { rows: [cb] } = await pool.query("SELECT * FROM callback_requests WHERE name = 'Test Chat Caller'");
+    assert.match(cb.query, /From the website chat: Wants copper rates/);
+
+    const clear = await say('TEST-CHAT CLEAR our whole office');
+    assert.equal(clear.data.link.href, '/full-clearance');
+
+    const broken = await say('TEST-CHAT FAIL-AI');
+    assert.equal(broken.status, 503);
+    assert.match(broken.data.error, /isn't working right now/);
+    assert.equal(broken.data.token, undefined, 'a chat that never got an answer is not saved');
+
+    // The admin sees the chats; managers can read them, only the owner deletes.
+    const admin = await adminLogin();
+    const list = await admin.get('/api/admin/chats');
+    assert.equal(list.status, 200);
+    const mine = list.data.chats.find((c) => c.details.company_name === 'Test Chat Co');
+    assert.equal(mine.lead_id, lead.id);
+    assert.equal(mine.customer_messages, 2);
+    assert.ok(mine.input_tokens > 0);
+    assert.equal((await fetch(`${BASE}/api/admin/chats`)).status, 401);
+    assert.equal((await admin.del(`/api/admin/chats/${mine.id}`)).status, 200);
+  } finally {
+    await pool.query("DELETE FROM chat_sessions WHERE messages::text LIKE '%TEST-CHAT%'");
+    await pool.query("DELETE FROM callback_requests WHERE name LIKE 'Test Chat%'");
+  }
 });

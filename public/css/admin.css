@@ -698,3 +698,15 @@ body[data-role="manager"] .icon-btn:has(use[href="#icon-trash"]) { display: none
 .ai-verdict { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--color-border); }
 .ai-verdict input { width: 100%; padding: 8px 10px; border: 1.5px solid var(--color-border); border-radius: var(--radius-sm); font: inherit; font-size: 13.5px; margin-bottom: 8px; }
 .ai-verdict-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+
+/* Website chats (public/js/admin/chats.js) */
+.lead-source { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 11.5px; font-weight: 600; vertical-align: middle; }
+.admin-chat-log { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; }
+.admin-chat-msg { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; max-width: 88%; }
+.admin-chat-msg strong { display: block; font-size: 12px; color: var(--color-text-light); margin-bottom: 2px; }
+.admin-chat-msg.from-customer { align-self: flex-end; background: #dcfce7; }
+.admin-chat-msg.from-helper { align-self: flex-start; background: var(--color-subtle-2, #f1f5f9); }
+.admin-chat-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 14px; margin: 6px 0 14px; }
+.admin-chat-facts dt { font-weight: 600; color: var(--color-text-light); }
+.admin-chat-facts dd { margin: 0; }
+.media-dialog-ai { margin: 0; padding: 14px 24px 22px; }

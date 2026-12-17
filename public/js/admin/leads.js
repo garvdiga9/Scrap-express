@@ -15,6 +15,12 @@ async function loadLeads() {
       const main = document.createElement('div');
       const title = document.createElement('strong');
       title.textContent = lead.company_name;
+      if (lead.source === 'chat') {
+        const tag = document.createElement('span');
+        tag.className = 'lead-source';
+        tag.textContent = 'from the chat';
+        title.append(' ', tag);
+      }
       const meta = document.createElement('span');
       meta.className = 'lead-meta';
       meta.textContent = `${lead.scrap_type} · ${lead.approx_quantity} · ${formatDateTime(lead.created_at)}`;
