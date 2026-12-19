@@ -48,10 +48,41 @@
         <a href="/legal" class="admin-link">Legal Info</a>
         <% if (locals.legal && legal.recyclers.length) { %><a href="/recycling-partners" class="admin-link">Recycling Partners</a><% } %>
         <a href="/delete-account" class="admin-link">Delete Account</a>
+        <% if (locals.gaMeasurementId && !locals.noindex) { %><button type="button" class="admin-link link-button" id="cookieSettings">Cookie Settings</button><% } %>
       </div>
     </div>
   </div>
 </footer>
+
+<% if (locals.gaMeasurementId && !locals.noindex) { %>
+<%# Cookie choice. Only Google Analytics needs it: the login and language
+    cookies are needed for the site to work and are always on. %>
+<div class="cookie-banner" id="cookieBanner" role="dialog" aria-live="polite" aria-label="Cookie choice" hidden>
+  <p>We use cookies to keep you logged in and remember your language. With your OK, we also use Google Analytics cookies to see how the site is used. <a href="/privacy">Privacy Policy</a></p>
+  <div class="cookie-actions">
+    <button type="button" class="btn btn-outline" id="cookieReject">Only Needed</button>
+    <button type="button" class="btn btn-accent" id="cookieAccept">Accept</button>
+  </div>
+</div>
+<script>
+  (function () {
+    var banner = document.getElementById('cookieBanner');
+    var choice = null;
+    try { choice = localStorage.getItem('se-cookies'); } catch (e) {}
+    if (!choice) banner.hidden = false;
+    function save(value) {
+      try { localStorage.setItem('se-cookies', value); } catch (e) {}
+      banner.hidden = true;
+      if (value === 'yes') window.SELoadAnalytics();
+      else if (choice === 'yes') location.reload(); // turning analytics off: reload without it
+      choice = value;
+    }
+    document.getElementById('cookieAccept').addEventListener('click', function () { save('yes'); });
+    document.getElementById('cookieReject').addEventListener('click', function () { save('no'); });
+    document.getElementById('cookieSettings').addEventListener('click', function () { banner.hidden = false; });
+  }());
+</script>
+<% } %>
 
 <%- include('callback-dialog') %>
 

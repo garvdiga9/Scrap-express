@@ -92,7 +92,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-primary);
+  color: var(--color-primary-dark); /* readable at 13px in both themes */
   background: var(--color-primary-light);
   padding: 6px 14px;
   border-radius: 999px;
@@ -724,7 +724,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   align-items: center; justify-content: center;
   width: 40px; height: 40px;
   border-radius: 50%;
-  background: var(--color-primary);
+  background: #15803d; /* white text needs this deeper green to be readable */
   color: #fff;
   font-family: var(--font-heading);
   font-weight: 700;
@@ -1453,6 +1453,28 @@ main:has(> .cta-banner:last-child) + .subscribe-band { border-top: 0; }
 }
 .notice-card h1 { font-size: clamp(24px, 3vw, 30px); }
 .notice-card p { color: var(--color-text); margin-bottom: 26px; }
+/* Thank-you page after a request (views/thank-you.ejs) */
+.thank-you-card { max-width: 600px; }
+.thank-you-next { font-size: 18px; margin: 0 0 10px; }
+.thank-you-steps { text-align: left; margin: 0 auto 26px; padding-left: 22px; max-width: 420px; color: var(--color-text); }
+.thank-you-steps li { margin-bottom: 6px; }
+.thank-you-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+.notice-card .thank-you-more { font-size: 14px; margin-bottom: 0; }
+.thank-you-more a, .cookie-banner p a { color: var(--color-primary-dark); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Cookie choice for Google Analytics (views/partials/footer.ejs) */
+.cookie-banner {
+  position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 1000;
+  max-width: 560px; margin: 0 auto;
+  background: var(--color-white); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md); padding: 16px 18px;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+}
+.cookie-banner[hidden] { display: none; }
+.link-button { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.cookie-banner p { margin: 0; flex: 1 1 260px; font-size: 14px; }
+.cookie-banner .cookie-actions { display: flex; gap: 8px; }
 
 /* ---------- Footer ---------- */
 .site-footer { background: var(--color-ink); color: rgba(255,255,255,0.75); padding-top: 64px; }
@@ -1485,7 +1507,7 @@ main:has(> .cta-banner:last-child) + .subscribe-band { border-top: 0; }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding: 20px 0; }
 .footer-bottom-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 .footer-bottom p { margin: 0; font-size: 13px; color: rgba(255,255,255,0.5); }
-.admin-link { font-size: 13px; color: rgba(255,255,255,0.4); }
+.admin-link { font-size: 13px; color: rgba(255,255,255,0.62); }
 .footer-legal { display: flex; gap: 18px; flex-wrap: wrap; }
 /* Keep the small print clear of the floating buttons in the corners: indent
    only by what the page margin doesn't already cover. */
@@ -1549,7 +1571,7 @@ main:has(> .cta-banner:last-child) + .subscribe-band { border-top: 0; }
 .float-call { animation-delay: 1s; }
 .float-btn:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 14px 32px rgba(15, 23, 42, 0.3); }
 .float-btn .icon { width: 24px; height: 24px; }
-.float-whatsapp { background: #25d366; }
+.float-whatsapp { background: #107c45; }
 .float-call { background: var(--color-primary-strong); }
 /* Label slides out to the left of the icon on hover. */
 .float-label {
@@ -1627,6 +1649,7 @@ main:has(> .cta-banner:last-child) + .subscribe-band { border-top: 0; }
   transform: rotate(-8deg) scale(1.08);
 }
 .buy-card:hover .buy-icon { background: var(--tone); }
+:root[data-theme="dark"] .buy-card:hover .buy-icon { color: #0b1220; } /* dark icon on the light tone */
 .rate-card .rate-media { transition: transform 0.4s ease; }
 .rate-card:hover .rate-media { transform: scale(1.06); }
 .area-badge:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
@@ -1917,6 +1940,14 @@ a.area-badge { text-decoration: none; }
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 20px 45px rgba(0, 0, 0, 0.55);
 }
+/* Card colours as text on the dark background: lighter tones, so they stay readable. */
+:root[data-theme="dark"] .buy-card { --tone: #4ade80; }
+:root[data-theme="dark"] .tone-sky { --tone: #7dd3fc; }
+:root[data-theme="dark"] .tone-amber { --tone: #fcd34d; }
+:root[data-theme="dark"] .tone-violet { --tone: #c4b5fd; }
+:root[data-theme="dark"] .tone-orange { --tone: #fdba74; }
+:root[data-theme="dark"] .tone-teal { --tone: #5eead4; }
+:root[data-theme="dark"] .tone-rose { --tone: #fda4af; }
 /* Coloured notes and badges: darker versions on the dark background. */
 :root[data-theme="dark"] .form-alert.success { background: rgba(34, 197, 94, 0.14); color: #86efac; border-color: rgba(74, 222, 128, 0.4); }
 :root[data-theme="dark"] .form-alert.error { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(248, 113, 113, 0.45); }

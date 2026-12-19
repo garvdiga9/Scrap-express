@@ -1,0 +1,86 @@
+// Security and site checks added on 19 Dec 2026: CSRF protection (lib/csrf.js),
+// each page's share picture (lib/og-image.js), the thank-you page, the
+// cookie banner, error pages that show nothing private, and that one
+// customer can't see another's request.
+const { test, after } = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  BASE, pool, cleanUp, adminLogin, customerLogin, makeRequest,
+} = require('./helpers');
+
+after(async () => { await cleanUp(); await pool.end(); });
+
+test('changes sent from another website are refused (CSRF)', async () => {
+  const admin = await adminLogin();
+  const send = (headers) => fetch(`${BASE}/api/admin/logout`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: admin.cookie, ...headers }, body: '{}' });
+  assert.equal((await send({ Origin: 'https://evil.example' })).status, 403);
+  assert.equal((await send({ Origin: 'null' })).status, 403);
+  assert.equal((await send({ 'Sec-Fetch-Site': 'cross-site' })).status, 403);
+  // Our own pages, and apps that aren't browsers, still work.
+  assert.equal((await send({ Origin: BASE })).status, 200);
+});
+
+test('reading pages is never blocked by the CSRF check', async () => {
+  const res = await fetch(`${BASE}/rates`, { headers: { Origin: 'https://evil.example', 'Sec-Fetch-Site': 'cross-site' } });
+  assert.equal(res.status, 200);
+});
+
+test('every public page has its own share picture', async () => {
+  const html = await (await fetch(`${BASE}/rates`)).text();
+  assert.match(html, /<meta property="og:image" content="[^"]+\/og\/rates\.png">/);
+  assert.match(html, /<meta name="twitter:image" content="[^"]+\/og\/rates\.png">/);
+  const home = await (await fetch(`${BASE}/`)).text();
+  assert.match(home, /\/og\/home\.png/);
+
+  const png = await fetch(`${BASE}/og/rates.png`);
+  assert.equal(png.status, 200);
+  assert.equal(png.headers.get('content-type'), 'image/png');
+  const bytes = Buffer.from(await png.arrayBuffer());
+  assert.equal(bytes.readUInt32BE(16), 1200, 'width');
+  assert.equal(bytes.readUInt32BE(20), 630, 'height');
+
+  // Pages that don't exist get the standard picture, not a made-up one.
+  const other = await fetch(`${BASE}/og/no-such-page.png`, { redirect: 'manual' });
+  assert.equal(other.status, 302);
+  assert.match(other.headers.get('location'), /og-image\.png$/);
+});
+
+test('private pages keep the standard share picture', async () => {
+  const html = await (await fetch(`${BASE}/login`)).text();
+  assert.match(html, /og-image\.png/);
+  assert.doesNotMatch(html, /\/og\/login\.png/);
+});
+
+test('the thank-you page after a request', async () => {
+  const pickup = await fetch(`${BASE}/thank-you`);
+  assert.equal(pickup.status, 200);
+  const html = await pickup.text();
+  assert.match(html, /Thank you! Your request is received/);
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.match(await (await fetch(`${BASE}/thank-you?for=clearance`)).text(), /visit the site/);
+});
+
+test('error pages show no file paths, code or database details', async () => {
+  const res = await fetch(`${BASE}/areas/${'x'.repeat(300)}`);
+  const html = await res.text();
+  assert.ok([404, 500].includes(res.status));
+  assert.doesNotMatch(html, /node_modules|\S+\.js:\d+:\d+|DATABASE_URL|postgres(ql)?:\/\/|C:\\Users|\/opt\/render|password_hash/);
+  const api = await fetch(`${BASE}/api/pickup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{not json' });
+  assert.equal(api.status, 400);
+  assert.doesNotMatch(await api.text(), /SyntaxError|node_modules|\.js:\d+/);
+  assert.equal(res.headers.get('x-powered-by'), null, 'server software not announced');
+});
+
+test("one customer can't see or change another customer's request", async () => {
+  const owner = await customerLogin('Test Owner');
+  const other = await customerLogin('Test Other');
+  const { id } = await makeRequest({ company: 'Test Private Co', customerId: owner.id });
+  const mine = await owner.get('/api/customer/requests');
+  assert.ok(mine.data.some((r) => r.id === id), 'the owner sees it');
+  const theirs = await other.get('/api/customer/requests');
+  assert.ok(!theirs.data.some((r) => r.id === id), 'the other customer does not');
+  const answer = await other.post(`/api/customer/requests/${id}/quote`, { response: 'accept' });
+  assert.notEqual(answer.status, 200);
+  const { rows: [r] } = await pool.query('SELECT status FROM pickup_requests WHERE id = $1', [id]);
+  assert.equal(r.status, 'quoted', 'still unanswered');
+});

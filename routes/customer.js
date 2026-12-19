@@ -31,7 +31,9 @@ function regenerateSession(req) {
 
 // POST /api/customer/session — exchange a Firebase ID token (from Google or
 // phone-OTP sign-in in the browser) for our own 30-day login session.
-router.post('/session', async (req, res) => {
+// At most 20 sign-ins (and so new accounts) per connection per hour, so a bot
+// can't make accounts in bulk. Google and the SMS code have their own limits too.
+router.post('/session', require('../lib/spam').limit('customer-session', { max: 20, message: 'Too many sign-ins from your connection. Please try again in an hour.' }), async (req, res) => {
   if (!firebase.enabled) {
     return res.status(503).json({ error: 'Customer login is not available yet.' });
   }

@@ -286,7 +286,8 @@ async function loadPayroll() {
       return [tr, detail];
     }));
   } catch (err) {
-    body.innerHTML = `<tr><td colspan="13" class="table-empty">${err.message}</td></tr>`;
+    body.innerHTML = '<tr><td colspan="13" class="table-empty"></td></tr>';
+    body.querySelector('td').textContent = err.message;
   }
 }
 

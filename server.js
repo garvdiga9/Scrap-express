@@ -42,12 +42,22 @@ const rates = require('./lib/rates');
 const analytics = require('./lib/analytics');
 const i18n = require('./lib/i18n');
 const { SITE_URL, SITE_HOST, redirectToSiteUrl } = require('./lib/site-url');
+const ogImage = require('./lib/og-image');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
+// On the live server the login cookies must be signed with a real secret,
+// never the example one: without it anyone could forge a login.
+if (isProduction && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'change_this_to_a_long_random_string')) {
+  console.error('Refusing to start: SESSION_SECRET is missing or still the example. Set a long random value on the server.');
+  process.exit(1);
+}
+if (isProduction && process.env.SESSION_SECRET.length < 32) console.warn('WARNING: SESSION_SECRET is short. Use at least 32 random characters.');
+
 app.set('trust proxy', 1);
+app.disable('x-powered-by'); // don't tell visitors which server software runs the site
 // Visitor addresses without a port, whichever host is in front (lib/client-ip.js).
 app.use(require('./lib/client-ip').clientIp);
 // Health check (before the custom-domain forwarding, so Render can always
@@ -56,6 +66,15 @@ const health = require('./lib/health');
 health.watchProcess();
 app.get('/healthz', health.healthz);
 app.use(health.watch);
+// Always HTTPS on the live site: a plain http:// visit is sent to the https://
+// address (the host usually does this already; this is the second layer).
+if (isProduction) {
+  app.use((req, res, next) => {
+    if (req.secure || req.get('x-forwarded-proto') !== 'http') return next();
+    if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(403).json({ error: 'Please use the https:// address.' });
+    return res.redirect(301, `https://${req.get('host')}${req.originalUrl}`);
+  });
+}
 // Once SITE_URL is a custom domain, the old address forwards to it (lib/site-url.js).
 app.use(redirectToSiteUrl);
 // Security headers on every response (lib/security-headers.js).
@@ -92,6 +111,8 @@ if (brand.changed) {
   });
 }
 // Browsers send what the security policy blocked here (logged).
+// Changes (POST, PUT, PATCH, DELETE) only from our own pages (lib/csrf.js).
+app.use(require('./lib/csrf').sameOrigin);
 app.post('/api/csp-report', express.json({ type: ['application/csp-report', 'application/json', 'application/reports+json'], limit: '20kb' }), cspReport);
 // Meta's WhatsApp webhook reads its body raw, to check Meta's signature.
 app.use('/api/whatsapp/webhook', require('./routes/whatsapp-webhook'));
@@ -263,6 +284,8 @@ app.use(async (req, res, next) => {
   res.locals.englishUrl = `${SITE_URL}${req.path}`;
   res.locals.hindiUrl = `${SITE_URL}${req.path}?lang=hi`;
   res.locals.canonicalUrl = res.locals.lang === 'hi' ? res.locals.hindiUrl : res.locals.englishUrl;
+  // This page's own picture for WhatsApp, Facebook, LinkedIn and X (lib/og-image.js).
+  res.locals.ogImage = `${SITE_URL}/og/${ogImage.keyFor(req.path)}.png`;
   res.locals.customer = null;
   res.locals.loginEnabled = firebase.enabled;
   res.locals.chatEnabled = require('./lib/chat').enabled;
@@ -496,6 +519,24 @@ app.get('/rates/:slug', async (req, res, next) => {
   }
 });
 
+// Each page's share picture (lib/og-image.js): its headline, for the public
+// pages, area pages and rate pages. Anything else gets the standard picture.
+app.get('/og/:key.png', ogImage.route(async (pagePath) => {
+  const page = PAGES.find((p) => p.path === pagePath);
+  if (page) return page.title;
+  let m = pagePath.match(/^\/areas\/([^/]+)$/);
+  if (m) {
+    const area = await areas.getArea(m[1]);
+    return area && `Scrap Buyer in ${area.name}: Bulk Scrap Pickup`;
+  }
+  m = pagePath.match(/^\/rates\/([^/]+)$/);
+  if (m) {
+    const rate = await rates.getRateBySlug(m[1]);
+    return rate && `${rates.shortName(rate.name)} Scrap Rate Today: ₹${rate.priceText}${rate.unit === 'kg' ? '/kg' : ` per ${rate.unit}`}`;
+  }
+  return null;
+}), (req, res) => res.redirect(302, '/images/og-image.png'));
+
 // Only same-site paths, so ?next= can't send people to another website.
 const safeNext = (value) => (typeof value === 'string' && /^\/(?![/\\])/.test(value) ? value : '/account');
 
@@ -510,6 +551,17 @@ app.get('/login', (req, res) => {
     next,
     firebaseConfig: firebase.clientConfig,
     phoneLoginEnabled: firebase.phoneEnabled,
+  });
+});
+
+// After a pickup or Full Clearance request is sent (public/js/main.js).
+app.get('/thank-you', (req, res) => {
+  res.render('thank-you', {
+    page: 'thank-you',
+    title: 'Thank You - Request Received | Scrap Express',
+    description: 'Your scrap request has reached Scrap Express. Here is what happens next.',
+    noindex: true,
+    kind: req.query.for === 'clearance' ? 'clearance' : 'pickup',
   });
 });
 

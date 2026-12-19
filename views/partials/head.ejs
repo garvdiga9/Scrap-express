@@ -20,13 +20,21 @@
 <script src="/js/i18n.js" defer></script>
 <% } %>
 <% if (locals.gaMeasurementId && !locals.noindex) { %>
-<%# Google Analytics 4, only when GA_MEASUREMENT_ID is set on Render. %>
-<script async src="https://www.googletagmanager.com/gtag/js?id=<%= gaMeasurementId %>"></script>
+<%# Google Analytics 4, only when GA_MEASUREMENT_ID is set on the server, and
+    only after the visitor accepts analytics cookies (the banner in the footer). %>
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag() { dataLayer.push(arguments); }
-  gtag('js', new Date());
-  gtag('config', '<%= gaMeasurementId %>');
+  window.SELoadAnalytics = function () {
+    if (window.gtag) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=<%= gaMeasurementId %>';
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', '<%= gaMeasurementId %>');
+  };
+  try { if (localStorage.getItem('se-cookies') === 'yes') window.SELoadAnalytics(); } catch (e) {}
 </script>
 <% } %>
 <title><%= title %></title>
@@ -49,10 +57,18 @@
 <meta property="og:title" content="<%= title %>">
 <meta property="og:description" content="<%= description %>">
 <meta property="og:url" content="<%= canonicalUrl %>">
+<% if (locals.ogImage && !locals.noindex) { %>
+<meta property="og:image" content="<%= ogImage %>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<% } else { %>
 <meta property="og:image" content="<%= siteUrl %>/images/og-image.png">
 <meta property="og:image:width" content="1024">
 <meta property="og:image:height" content="500">
+<% } %>
+<meta property="og:image:alt" content="<%= title %>">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="<%= locals.ogImage && !locals.noindex ? ogImage : siteUrl + '/images/og-image.png' %>">
 <% if (googleVerification) { %><meta name="google-site-verification" content="<%= googleVerification %>"><% } %>
 <% if (bingVerification) { %><meta name="msvalidate.01" content="<%= bingVerification %>"><% } %>
 <link rel="icon" href="/icons/favicon-32.png" sizes="32x32">

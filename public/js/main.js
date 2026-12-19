@@ -424,6 +424,13 @@ const pickupForm = document.getElementById('pickupForm');
 const formAlert = document.getElementById('formAlert');
 const submitBtn = document.getElementById('submitBtn');
 
+// After a request is sent: the thank-you page, with the server's own message.
+function goToThankYou(kind, message) {
+  try { if (message) sessionStorage.setItem('se-thank-you', message); } catch (err) { /* private mode */ }
+  const lang = new URLSearchParams(window.location.search).get('lang') === 'hi' ? '&lang=hi' : '';
+  window.location.assign(`/thank-you?for=${kind}${lang}`);
+}
+
 function showAlert(alertEl, message, type) {
   alertEl.textContent = message;
   alertEl.className = `form-alert ${type}`;
@@ -932,8 +939,9 @@ if (pickupForm) pickupForm.addEventListener('submit', async (e) => {
     leadTokenInput.value = '';
     try { sessionStorage.removeItem(LEAD_KEY); } catch (err) { /* private mode */ }
     if (stepNextBtn) showStep(1, { focus: false });
-    showAlert(formAlert, data.message || 'Pickup request received! We will call you shortly.', 'success');
     window.SETrack('quote_request');
+    goToThankYou('pickup', data.message);
+    showAlert(formAlert, data.message || 'Pickup request received! We will call you shortly.', 'success');
   } catch (err) {
     showAlert(formAlert, err.message || 'Something went wrong. Please call us directly.', 'error');
   } finally {
@@ -1048,9 +1056,10 @@ if (demolitionForm) demolitionForm.addEventListener('submit', async (e) => {
       demoSubmitBtn.textContent = pct < 100 ? `Uploading… ${pct}%` : 'Submitting…';
     });
     if (!ok) throw new Error(data.error || 'Something went wrong');
-    showAlert(demolitionAlert, data.message || 'Request received! We will call you shortly.', 'success');
     window.SETrack('demolition_request');
     demolitionForm.reset();
+    goToThankYou('clearance', data.message);
+    showAlert(demolitionAlert, data.message || 'Request received! We will call you shortly.', 'success');
   } catch (err) {
     showAlert(demolitionAlert, err.message || 'Something went wrong. Please call us directly.', 'error');
   } finally {

@@ -1,0 +1,52 @@
+<%- include('partials/head') %>
+<%- include('partials/sprite') %>
+<%- include('partials/header') %>
+
+<%# Shown after a pickup or Full Clearance request is sent (public/js/main.js).
+    Locals: kind ('pickup' or 'clearance'). The request's own message, if any,
+    is shown by the page's script from sessionStorage. %>
+<main id="top" tabindex="-1">
+  <section class="section page-top">
+    <div class="container notice-page">
+      <div class="notice-card thank-you-card">
+        <svg class="icon notice-icon"><use href="#icon-check"/></svg>
+        <h1>Thank you! Your request is received</h1>
+        <p id="thankYouMessage"><%= kind === 'clearance'
+          ? 'Our team will call you shortly to fix a time to visit the site and give you a price.'
+          : 'Our team will check your details and photos, and send your quote on WhatsApp or email with a link to accept it.' %></p>
+        <h2 class="thank-you-next">What happens next</h2>
+        <ol class="thank-you-steps">
+          <% if (kind === 'clearance') { %>
+            <li>We call you to fix a visit.</li>
+            <li>Our team sees the site and gives you one price for everything.</li>
+            <li>We clear it all in one go, weigh it and pay you.</li>
+          <% } else { %>
+            <li>We call you if we need any details.</li>
+            <li>You get your quote and accept it with one tap.</li>
+            <li>Our truck picks up, weighs at the weighbridge and pays you.</li>
+          <% } %>
+        </ol>
+        <div class="thank-you-actions">
+          <% if (locals.customer) { %>
+            <a href="/account" class="btn btn-accent btn-lg">See My Requests</a>
+          <% } else { %>
+            <a href="/rates" class="btn btn-accent btn-lg">See Today's Rates</a>
+          <% } %>
+          <a href="tel:+919818826333" class="btn btn-outline btn-lg">Call Us</a>
+        </div>
+        <p class="thank-you-more">Something else to sell? <a href="/book-pickup">Book another pickup</a>, read <a href="/what-we-buy">what we buy</a> or go back to the <a href="/">home page</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+  (function () {
+    try {
+      var msg = sessionStorage.getItem('se-thank-you');
+      sessionStorage.removeItem('se-thank-you');
+      if (msg) document.getElementById('thankYouMessage').textContent = msg;
+    } catch (e) { /* private mode: keep the default message */ }
+  }());
+</script>
+
+<%- include('partials/footer') %>
