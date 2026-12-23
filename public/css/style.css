@@ -367,7 +367,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hero-orbit-inner { animation-duration: 45s; animation-direction: reverse; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 560px; }
+.hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 560px; }
 .stat { display: flex; flex-direction: column; }
 .stat-num-row { display: flex; align-items: baseline; gap: 2px; }
 .stat-num { font-family: var(--font-heading); font-size: 28px; font-weight: 800; color: var(--color-accent); font-variant-numeric: tabular-nums; }
@@ -1736,7 +1736,7 @@ main:has(> .cta-banner:last-child) + .subscribe-band { border-top: 0; }
 }
 
 @media (max-width: 760px) {
-  .hero-stats { grid-template-columns: repeat(2, 1fr); }
+  .hero-stats { grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .steps-grid { grid-template-columns: 1fr; }
   .why-grid { grid-template-columns: 1fr; }
   .form-row { grid-template-columns: 1fr; gap: 0; }

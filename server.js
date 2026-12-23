@@ -6,7 +6,7 @@ const pgSession = require('connect-pg-simple')(session);
 
 const pool = require('./db/pool');
 const {
-  AREAS, OTHER_AREA, SERVICE_KM, BUSINESS_TYPES, SCRAP_TYPES, PICKUP_FREQUENCIES, MIN_PICKUP_KG, SCRAP_LOCATIONS, SHOP_ADDRESS, FOUNDED_YEAR, yearsInBusiness, TEAM_SIZE, PAYMENT_MODES, SHIPMENT_MODE, formatQuoteRate, readyDateRange,
+  AREAS, OTHER_AREA, SERVICE_KM, BUSINESS_TYPES, SCRAP_TYPES, PICKUP_FREQUENCIES, MIN_PICKUP_KG, SCRAP_LOCATIONS, SHOP_ADDRESS, TEAM_SIZE, PAYMENT_MODES, SHIPMENT_MODE, formatQuoteRate, readyDateRange,
 } = require('./data/business');
 const ratesRouter = require('./routes/rates');
 const pickupRouter = require('./routes/pickup');
@@ -322,8 +322,6 @@ app.locals.scrapTypes = SCRAP_TYPES;
 app.locals.pickupFrequencies = PICKUP_FREQUENCIES;
 app.locals.scrapLocations = SCRAP_LOCATIONS;
 app.locals.shopAddress = SHOP_ADDRESS;
-app.locals.foundedYear = FOUNDED_YEAR;
-app.locals.yearsInBusiness = yearsInBusiness;
 app.locals.teamSize = TEAM_SIZE;
 app.locals.paymentModes = PAYMENT_MODES;
 app.locals.shipmentMode = SHIPMENT_MODE;
@@ -395,8 +393,8 @@ const PAGES = [
   },
   {
     path: '/about', view: 'about', page: 'about', priority: '0.6',
-    title: 'About Us: Scrap Buyers in Delhi Since 1996 | Scrap Express',
-    description: `Buying and recycling scrap in Delhi since 1996: plastic, paper, iron and steel, metals and e-waste, for businesses large and small. Our story, how we work and where to find us.`,
+    title: 'About Us: Bulk Scrap Buyers in Delhi NCR | Scrap Express',
+    description: 'We buy and recycle scrap in Delhi NCR: plastic, paper, iron and steel, metals and e-waste, for businesses large and small. Our story, how we work and where to find us.',
   },
   {
     path: '/rules', view: 'rules', page: 'rules', priority: '0.3',

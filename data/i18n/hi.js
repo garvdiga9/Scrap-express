@@ -127,7 +127,6 @@ const HI = {
   'GST Invoice': 'GST बिल',
   'Weighbridge Slip': 'धर्मकांटा पर्ची',
   'Cash or Bank Transfer': 'कैश या बैंक ट्रांसफ़र',
-  'Years in Delhi': 'साल से दिल्ली में',
   'Locations Served': 'जगहों पर सेवा',
   'Tonnes Recycled / Month': 'टन रीसायकल / महीना',
   'Clients Served': 'ग्राहकों की सेवा',
@@ -168,7 +167,6 @@ const HI = {
   'You receive a GST invoice and payment by cash or bank transfer, whichever you prefer.': 'आपको GST बिल मिलता है और आपकी पसंद से कैश या बैंक ट्रांसफ़र में भुगतान।',
   'Why Scrap Express': 'Scrap Express क्यों',
   'A Scrap Partner Built for Business': 'व्यवसायों के लिए बना स्क्रैप पार्टनर',
-  "35+ years in Delhi's scrap trade, with the paperwork your accounts team needs.": 'दिल्ली के स्क्रैप कारोबार में 35+ साल, और आपकी अकाउंट्स टीम के लिए ज़रूरी सारे कागज़।',
   'GST Invoice on Every Deal': 'हर सौदे पर GST बिल',
   "Proper GST billing for every transaction, ready for your company's books.": 'हर लेन-देन का सही GST बिल, आपकी कंपनी के हिसाब-किताब के लिए तैयार।',
   'Weighbridge Weight Slips': 'धर्मकांटा वज़न पर्ची',
@@ -1579,22 +1577,24 @@ const HI = {
   'Our shop: Shop No. 2, House No. 211, Block B-6, Sector 7, Rohini, New Delhi, Delhi 110085.': 'हमारी दुकान: शॉप नं. 2, मकान नं. 211, ब्लॉक B-6, सेक्टर 7, रोहिणी, नई दिल्ली, दिल्ली 110085।',
   'Pickups within {n} km of Delhi': 'दिल्ली से {n} किमी के अंदर पिकअप',
 
-  // ---------- About Us page and "since 1996" ----------
+  // ---------- About Us page ----------
+  'About Us: Bulk Scrap Buyers in Delhi NCR | Scrap Express': 'हमारे बारे में: दिल्ली NCR में बल्क स्क्रैप खरीदार | Scrap Express',
+  'We buy and recycle scrap in Delhi NCR: plastic, paper, iron and steel, metals and e-waste, for businesses large and small. Our story, how we work and where to find us.': 'हम दिल्ली NCR में स्क्रैप खरीदते और रीसायकल करते हैं: प्लास्टिक, कागज़, लोहा और स्टील, धातुएं और ई-वेस्ट, छोटे-बड़े हर व्यवसाय के लिए। हमारी कहानी, हमारा काम करने का तरीका और हमारा पता।',
+  "Delhi's scrap partner for businesses": 'व्यवसायों के लिए दिल्ली का स्क्रैप पार्टनर',
+  "We buy, sort and recycle scrap for Delhi's businesses, from a single office clear-out to regular contracts with large companies.": 'हम दिल्ली के व्यवसायों का स्क्रैप खरीदते, छांटते और रीसायकल करते हैं, एक ऑफ़िस की सफ़ाई से लेकर बड़ी कंपनियों के नियमित कॉन्ट्रैक्ट तक।',
+  'A simpler way for businesses to sell scrap': 'व्यवसायों के लिए स्क्रैप बेचने का आसान तरीका',
+  'We are a Delhi scrap business, buying wholesale and retail from factories, offices, hospitals, institutions and companies across Delhi NCR.': 'हम दिल्ली का एक स्क्रैप व्यवसाय हैं, जो पूरे दिल्ली NCR की फैक्ट्रियों, ऑफ़िसों, अस्पतालों, संस्थानों और कंपनियों से थोक और खुदरा में स्क्रैप खरीदता है।',
+  'We use modern tools to keep it simple: online quotes, pickup slots you choose, live updates as our team arrives, and a digital receipt for every pickup. Selling scrap should be as simple for a business as ordering anything else.': 'इसे आसान रखने के लिए हम आधुनिक साधन इस्तेमाल करते हैं: ऑनलाइन कोटेशन, आपकी पसंद का पिकअप समय, टीम के पहुंचने की लाइव जानकारी और हर पिकअप की डिजिटल रसीद। किसी व्यवसाय के लिए स्क्रैप बेचना उतना ही आसान होना चाहिए जितना कुछ और मंगाना।',
+  'Valuers who know every grade of scrap and price it fairly.': 'ऐसे मूल्यांकनकर्ता जो स्क्रैप का हर ग्रेड जानते हैं और सही दाम लगाते हैं।',
+  'Online quotes, pickup slots, live tracking and digital receipts: modern tools for a simple sale.': 'ऑनलाइन कोटेशन, पिकअप समय, लाइव ट्रैकिंग और डिजिटल रसीद: आसान बिक्री के लिए आधुनिक साधन।',
+  'Bulk scrap buying in Delhi NCR, with the paperwork your accounts team needs.': 'दिल्ली NCR में बल्क स्क्रैप की खरीद, उन कागज़ों के साथ जो आपकी अकाउंट्स टीम को चाहिए।',
+  'Our shop is at {address}. We pick up from businesses anywhere within {km} km.': 'हमारी दुकान {address} पर है। हम {km} किमी के अंदर कहीं भी व्यवसायों से पिकअप करते हैं।',
   'About Us': 'हमारे बारे में',
-  'About Us: Scrap Buyers in Delhi Since {n} | Scrap Express': 'हमारे बारे में: {n} से दिल्ली में स्क्रैप खरीदार | Scrap Express',
-  'Buying and recycling scrap in Delhi since {n}: plastic, paper, iron and steel, metals and e-waste, for businesses large and small. Our story, how we work and where to find us.': '{n} से दिल्ली में स्क्रैप की खरीद और रीसाइक्लिंग: प्लास्टिक, कागज़, लोहा और स्टील, धातुएं और ई-वेस्ट, छोटे-बड़े हर व्यवसाय के लिए। हमारी कहानी, हमारा काम करने का तरीका और हमारा पता।',
-  "Delhi's trusted scrap partner since {n}": '{n} से दिल्ली का भरोसेमंद स्क्रैप पार्टनर',
-  "For {n} years we have bought, sorted and recycled scrap for Delhi's businesses, from a single office clear-out to regular contracts with large companies.": '{n} साल से हम दिल्ली के व्यवसायों का स्क्रैप खरीद, छांट और रीसायकल कर रहे हैं, एक ऑफ़िस की सफ़ाई से लेकर बड़ी कंपनियों के नियमित कॉन्ट्रैक्ट तक।',
   'Our story': 'हमारी कहानी',
   'Our Story': 'हमारी कहानी',
   'What we handle': 'हम क्या लेते हैं',
   'Visit us': 'हमसे मिलें',
-  'From a Delhi scrap trader to a partner for businesses': 'दिल्ली के एक स्क्रैप व्यापारी से व्यवसायों के पार्टनर तक',
-  'We started in Delhi in {n} as wholesale and retail scrap traders. Over the years we have grown into one of the fastest growing and most trusted scrap partners for factories, offices, hospitals, institutions and well-established corporate companies, many of which have worked with us for years.': 'हमने {n} में दिल्ली में थोक और खुदरा स्क्रैप व्यापारी के रूप में शुरुआत की। समय के साथ हम फैक्ट्रियों, ऑफ़िसों, अस्पतालों, संस्थानों और जानी-मानी कॉर्पोरेट कंपनियों के सबसे तेज़ी से बढ़ते और सबसे भरोसेमंद स्क्रैप पार्टनर्स में से एक बन गए, जिनमें से कई सालों से हमारे साथ काम कर रही हैं।',
   'We handle large consignments of plastic scrap, waste paper, iron and steel, non-ferrous metals and electronic scrap. Because we deal in volume, we can offer fair rates, weigh every load properly and pay promptly, with the paperwork your accounts team needs.': 'हम प्लास्टिक स्क्रैप, रद्दी कागज़, लोहा और स्टील, अलौह धातुओं और इलेक्ट्रॉनिक स्क्रैप की बड़ी खेप संभालते हैं। बड़ी मात्रा में काम करने से हम उचित रेट दे पाते हैं, हर लोड ठीक से तौलते हैं और समय पर भुगतान करते हैं, उन कागज़ों के साथ जो आपकी अकाउंट्स टीम को चाहिए।',
-  'Today we combine that experience with modern tools: online quotes, pickup slots you choose, live updates as our team arrives, and a digital receipt for every pickup. Selling scrap should be as simple for a business as ordering anything else.': 'आज हम इस अनुभव को आधुनिक साधनों के साथ जोड़ते हैं: ऑनलाइन कोटेशन, आपकी पसंद का पिकअप समय, टीम के पहुंचने की लाइव जानकारी और हर पिकअप की डिजिटल रसीद। किसी व्यवसाय के लिए स्क्रैप बेचना उतना ही आसान होना चाहिए जितना कुछ और मंगाना।',
-  'Started in Delhi': 'दिल्ली में शुरुआत',
-  'Years in the scrap trade': 'स्क्रैप कारोबार में साल',
   'Wholesale & Retail': 'थोक और खुदरा',
   'From single lots to regular contracts': 'एक लॉट से नियमित कॉन्ट्रैक्ट तक',
   'What We Handle': 'हम क्या लेते हैं',
@@ -1633,9 +1633,6 @@ const HI = {
   'Visit Us': 'हमसे मिलें',
   'Our shop in Rohini': 'रोहिणी में हमारी दुकान',
   'Open in Google Maps': 'Google Maps में खोलें',
-  'Buying scrap in Delhi since {n}, with the paperwork your accounts team needs.': '{n} से दिल्ली में स्क्रैप की खरीद, उन कागज़ों के साथ जो आपकी अकाउंट्स टीम को चाहिए।',
-  'Since {n}': '{n} से',
-  'Since {n}: bulk scrap buyers for factories, offices and institutions across Delhi NCR. GST invoice, weighbridge slips, payment by cash or bank transfer.': '{n} से: पूरे दिल्ली NCR में फैक्ट्रियों, ऑफ़िसों और संस्थानों के लिए बल्क स्क्रैप खरीदार। GST बिल, धर्मकांटे की पर्ची, नकद या बैंक ट्रांसफ़र से भुगतान।',
 
   // ---------- Team size ----------
   '{a}–{b} people': '{a}–{b} लोग',
@@ -1677,7 +1674,6 @@ const HI = {
   'Why businesses choose us': 'व्यवसाय हमें क्यों चुनते हैं',
   'With an experienced team and the right tools, we deliver to industry standards on every lot. Our corporate clients trust us because every step is open and on record.': 'अनुभवी टीम और सही साधनों के साथ हम हर लॉट पर उद्योग के मानकों के अनुसार काम करते हैं। हमारे कॉर्पोरेट ग्राहक हम पर भरोसा करते हैं क्योंकि हर कदम खुला और दर्ज होता है।',
   'Experienced professionals': 'अनुभवी पेशेवर',
-  'In the scrap trade since {n}, with valuers who know every grade.': '{n} से स्क्रैप कारोबार में, ऐसे मूल्यांकनकर्ताओं के साथ जो हर ग्रेड जानते हैं।',
   'Competitive prices': 'प्रतिस्पर्धी रेट',
   'Rates that follow the market every day. You see the rate for each material and agree to it first.': 'रेट जो रोज़ बाज़ार के साथ चलते हैं। आप हर सामग्री का रेट देखते हैं और पहले उसे मंज़ूर करते हैं।',
   'Strict quality standards': 'सख़्त गुणवत्ता मानक',
@@ -1687,7 +1683,6 @@ const HI = {
   'Wide network': 'बड़ा नेटवर्क',
   'A wide network of recyclers, mills and buyers, so every material finds the best home and price.': 'रीसाइक्लर्स, मिलों और खरीदारों का बड़ा नेटवर्क, ताकि हर सामग्री को सबसे अच्छी जगह और क़ीमत मिले।',
   'Streamlined operations': 'सुव्यवस्थित काम',
-  'Online quotes, pickup slots, live tracking and digital receipts: modern tools behind a proven record.': 'ऑनलाइन कोटेशन, पिकअप का समय, लाइव ट्रैकिंग और डिजिटल रसीद: एक भरोसेमंद रिकॉर्ड के पीछे आधुनिक साधन।',
 
   // ---------- Legal compliance (Nov 2026) ----------
   // Footer and common
@@ -1823,7 +1818,6 @@ const HI = {
   'Legal name': 'कानूनी नाम',
   'Udyam registration': 'उद्यम पंजीकरण',
   'DPIIT recognition': 'DPIIT मान्यता',
-  'In business since': 'कब से व्यवसाय में',
   'Weighing scale': 'तौल कांटा',
   'Our scale is verified and stamped under the Legal Metrology Act, 2009.': 'हमारा कांटा लीगल मेट्रोलॉजी एक्ट, 2009 के तहत जांचा गया है और उस पर मुहर लगी है।',
   'Certificate number': 'सर्टिफ़िकेट नंबर',
@@ -1982,7 +1976,6 @@ const HI = {
   // ---------- Home FAQ: UPI and shop location (Nov 2026) ----------
   'By cash or UPI at the site, or by bank transfer, whichever you prefer. The amount is worked out from the weighbridge weight at pickup, with a GST invoice.': 'साइट पर नकद या UPI से, या बैंक ट्रांसफ़र से, जो आप चाहें। रक़म पिकअप पर धर्मकांटे के वज़न से तय होती है, GST बिल के साथ।',
   'Where is your shop?': 'आपकी दुकान कहां है?',
-  'Our shop is at {address}. We have bought and sold scrap in Delhi since {n}, and pick up from businesses anywhere within {km} km.': 'हमारी दुकान {address} पर है। हम {n} से दिल्ली में स्क्रैप ख़रीद-बेच रहे हैं, और {km} किमी के अंदर कहीं भी व्यवसायों से पिकअप करते हैं।',
 };
 
 module.exports = { HI };

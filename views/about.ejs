@@ -1,7 +1,6 @@
 <%- include('partials/head') %>
 <%- include('partials/sprite') %>
 <%- include('partials/header') %>
-<% const years = yearsInBusiness(); %>
 <%
   const materials = [
     { icon: 'plastic', title: 'Plastic Scrap', text: 'PET bottles, HDPE, PP, films, crates, drums and mixed plastic from production and packaging.' },
@@ -20,14 +19,14 @@
     { icon: 'building', title: 'Corporate Partnerships', text: 'Empanelled channel partners and a dedicated desk for large companies and regular contracts.' },
   ];
   const ways = [
-    { icon: 'user', title: 'Experienced professionals', text: `In the scrap trade since ${foundedYear}, with valuers who know every grade.` },
+    { icon: 'user', title: 'Experienced professionals', text: 'Valuers who know every grade of scrap and price it fairly.' },
     { icon: 'scale', title: 'Honest weighing', text: 'Every load is weighed on a weighbridge or calibrated scale, with a photo of the reading and a receipt.' },
     { icon: 'quote', title: 'Competitive prices', text: 'Rates that follow the market every day. You see the rate for each material and agree to it first.' },
     { icon: 'check', title: 'Strict quality standards', text: 'Scrap is sorted by material and grade, so recyclers and mills get consistent lots.' },
     { icon: 'clock', title: 'Timely pickup and delivery', text: 'You choose the pickup time and follow our team live. Lots for buyers leave on schedule.' },
     { icon: 'shield', title: 'Paid on time', text: 'Cash on the spot, a bank transfer or an online payment, whichever you prefer, with a proper GST invoice.' },
     { icon: 'map', title: 'Wide network', text: 'A wide network of recyclers, mills and buyers, so every material finds the best home and price.' },
-    { icon: 'gear', title: 'Streamlined operations', text: 'Online quotes, pickup slots, live tracking and digital receipts: modern tools behind a proven record.' },
+    { icon: 'gear', title: 'Streamlined operations', text: 'Online quotes, pickup slots, live tracking and digital receipts: modern tools for a simple sale.' },
   ];
 %>
 
@@ -35,8 +34,8 @@
 
 <%- include('partials/page-hero', {
   eyebrow: 'About Us',
-  heading: `Delhi's trusted scrap partner since ${foundedYear}`,
-  text: `For ${years} years we have bought, sorted and recycled scrap for Delhi's businesses, from a single office clear-out to regular contracts with large companies.`,
+  heading: 'Delhi\'s scrap partner for businesses',
+  text: 'We buy, sort and recycle scrap for Delhi\'s businesses, from a single office clear-out to regular contracts with large companies.',
   links: [{ href: '#story', label: 'Our story' }, { href: '#team', label: 'Our team' }, { href: '#why-us', label: 'Why us' }, { href: '#visit', label: 'Visit us' }],
 }) %>
 
@@ -44,14 +43,12 @@
     <div class="container about-story">
       <div class="about-story-text">
         <span class="eyebrow">Our Story</span>
-        <h2>From a Delhi scrap trader to a partner for businesses</h2>
-        <p>We started in Delhi in <%= foundedYear %> as wholesale and retail scrap traders. Over the years we have grown into one of the fastest growing and most trusted scrap partners for factories, offices, hospitals, institutions and well-established corporate companies, many of which have worked with us for years.</p>
+        <h2>A simpler way for businesses to sell scrap</h2>
+        <p>We are a Delhi scrap business, buying wholesale and retail from factories, offices, hospitals, institutions and companies across Delhi NCR.</p>
         <p>We handle large consignments of plastic scrap, waste paper, iron and steel, non-ferrous metals and electronic scrap. Because we deal in volume, we can offer fair rates, weigh every load properly and pay promptly, with the paperwork your accounts team needs.</p>
-        <p>Today we combine that experience with modern tools: online quotes, pickup slots you choose, live updates as our team arrives, and a digital receipt for every pickup. Selling scrap should be as simple for a business as ordering anything else.</p>
+        <p>We use modern tools to keep it simple: online quotes, pickup slots you choose, live updates as our team arrives, and a digital receipt for every pickup. Selling scrap should be as simple for a business as ordering anything else.</p>
       </div>
       <div class="about-facts">
-        <div class="about-fact"><strong><%= foundedYear %></strong><span>Started in Delhi</span></div>
-        <div class="about-fact"><strong><%= years %>+</strong><span>Years in the scrap trade</span></div>
         <div class="about-fact"><strong><%= teamSize.min %>–<%= teamSize.max %> people</strong><span>Our team: buyers, pickup crews and office staff</span></div>
         <div class="about-fact"><strong>Wholesale &amp; Retail</strong><span>From single lots to regular contracts</span></div>
       </div>

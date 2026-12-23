@@ -119,7 +119,7 @@ const statsAlert = document.getElementById('statsAlert');
 
 function showStatsUpdated(stats) {
   document.getElementById('statsUpdated').textContent = stats.updatedAt
-    ? `Last saved ${formatDate(stats.updatedAt)}` : 'Not saved yet: the site shows the starting figures.';
+    ? `Last saved ${formatDate(stats.updatedAt)}` : 'Not saved yet.';
 }
 
 async function loadStats() {
@@ -146,6 +146,7 @@ async function loadStats() {
       group.append(text, input);
       box.appendChild(group);
     });
+    document.getElementById('statsShow').checked = stats.show;
     showStatsUpdated(stats);
   } catch (err) {
     // Shown again on the next refresh.
@@ -156,6 +157,7 @@ statsForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   statsAlert.hidden = true;
   const body = Object.fromEntries([...new FormData(statsForm).entries()].map(([k, v]) => [k, Number(v)]));
+  body.show = document.getElementById('statsShow').checked;
   try {
     const res = await fetch('/api/admin/stats', {
       method: 'PUT',
@@ -165,7 +167,9 @@ statsForm.addEventListener('submit', async (e) => {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Could not save the numbers.');
     showStatsUpdated(data.stats);
-    statsAlert.textContent = `Saved. The home page now shows ${data.stats.co2Tonnes.toLocaleString('en-IN')} tonnes CO₂ avoided and ${data.stats.treesSaved.toLocaleString('en-IN')} trees saved.`;
+    statsAlert.textContent = data.stats.show
+      ? `Saved. The home page now shows ${data.stats.co2Tonnes.toLocaleString('en-IN')} tonnes CO₂ avoided and ${data.stats.treesSaved.toLocaleString('en-IN')} trees saved.`
+      : 'Saved. The numbers are hidden on the home page.';
     statsAlert.className = 'form-alert success';
     statsAlert.hidden = false;
   } catch (err) {

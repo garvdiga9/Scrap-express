@@ -84,3 +84,30 @@ test("one customer can't see or change another customer's request", async () => 
   const { rows: [r] } = await pool.query('SELECT status FROM pickup_requests WHERE id = $1', [id]);
   assert.equal(r.status, 'quoted', 'still unanswered');
 });
+
+test('no years-in-business claim on any page', async () => {
+  for (const path of ['/', '/about', '/legal', '/?lang=hi', '/about?lang=hi']) {
+    const html = await (await fetch(`${BASE}${path}`)).text();
+    assert.doesNotMatch(html, /\b1996\b|foundingDate|\d+\+? years (in|we)/i, path);
+  }
+});
+
+test('home page numbers show only when the owner turns them on', async () => {
+  const admin = await adminLogin();
+  const { rows: [before] } = await pool.query("SELECT value FROM app_settings WHERE key = 'site_stats'");
+  const numbers = { locationsServed: 7, tonsPerMonth: 0, clientsServed: 12, kgRecycled: 3400 };
+  const save = (show) => fetch(`${BASE}/api/admin/stats`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Cookie: admin.cookie }, body: JSON.stringify({ ...numbers, show }) });
+  const home = async () => (await fetch(`${BASE}/`)).text();
+  try {
+    assert.equal((await save(false)).status, 200);
+    assert.doesNotMatch(await home(), /id="heroStats"|id="impact"/);
+    assert.equal((await save(true)).status, 200);
+    const shown = await home();
+    assert.match(shown, /id="heroStats"/);
+    assert.match(shown, /id="impact"/);
+    assert.doesNotMatch(shown, /Tonnes Recycled \/ Month/, 'a 0 is left out');
+  } finally {
+    if (before) await pool.query("UPDATE app_settings SET value = $1 WHERE key = 'site_stats'", [before.value]);
+    else await pool.query("DELETE FROM app_settings WHERE key = 'site_stats'");
+  }
+});
