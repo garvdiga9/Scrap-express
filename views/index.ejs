@@ -10,7 +10,7 @@
     <div class="hero-blob blob-2"></div>
     <div class="container hero-inner">
       <div class="hero-copy">
-        <span class="eyebrow eyebrow-live"><span class="live-dot" aria-hidden="true"></span> B2B Scrap Buyers • Delhi NCR</span>
+        <span class="eyebrow eyebrow-live"><span class="live-dot" aria-hidden="true"></span> New in Delhi NCR • Scrap Buyers</span>
         <h1>Scrap Ka Dher? <span class="text-accent">Hum Hai Na!</span><span class="sr-only"> Bulk scrap buyers for businesses across Delhi NCR.</span></h1>
         <p class="hero-rotator">
           <span aria-hidden="true">Bulk scrap pickup from your</span>
@@ -182,6 +182,39 @@
     </div>
   </section>
 
+  <!-- Why we started -->
+  <section class="section section-alt" id="why-we-started">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">A New Startup</span>
+        <h2>Why We Started</h2>
+        <p>Selling business scrap often means phone calls, unclear weights and no bill. We are a new Delhi startup, and we want to make it simple and open.</p>
+      </div>
+      <div class="why-grid about-why-grid">
+        <div class="why-card">
+          <svg class="icon icon-lg"><use href="#icon-quote"/></svg>
+          <h3>Quotes Online</h3>
+          <p>Send your details and photos and get your quote on a private link. No chasing on the phone.</p>
+        </div>
+        <div class="why-card">
+          <svg class="icon icon-lg"><use href="#icon-scale"/></svg>
+          <h3>Weight You Can Check</h3>
+          <p>Every load is weighed, and you get a photo of the reading and a weight slip.</p>
+        </div>
+        <div class="why-card">
+          <svg class="icon icon-lg"><use href="#icon-paper"/></svg>
+          <h3>A Proper Bill</h3>
+          <p>A GST invoice for the scrap you sell, so your accounts stay clean.</p>
+        </div>
+        <div class="why-card">
+          <svg class="icon icon-lg"><use href="#icon-truck"/></svg>
+          <h3>Live Pickup Tracking</h3>
+          <p>Pick a time slot and see when our team is on the way.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Why us -->
   <section class="section" id="why">
     <div class="container">
@@ -335,7 +368,6 @@
     '@type': 'PostalAddress', streetAddress: shopAddress.street, addressLocality: shopAddress.city, addressRegion: shopAddress.region, postalCode: shopAddress.postalCode, addressCountry: shopAddress.country,
   },
   hasMap: shopAddress.mapsUrl,
-  numberOfEmployees: { '@type': 'QuantitativeValue', minValue: teamSize.min, maxValue: teamSize.max },
   areaServed: ['Delhi', 'Gurugram', 'Noida', 'Greater Noida', 'Faridabad', 'Ghaziabad', 'Sonipat', 'Bahadurgarh', 'Manesar', 'Meerut']
     .map((city) => ({ '@type': 'City', name: city })),
   openingHoursSpecification: [

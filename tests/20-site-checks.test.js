@@ -92,6 +92,29 @@ test('no years-in-business claim on any page', async () => {
   }
 });
 
+test('no claims an established company would make', async () => {
+  for (const path of ['/', '/about', '/buy-from-us']) {
+    const html = await (await fetch(`${BASE}${path}`)).text();
+    assert.doesNotMatch(html, /numberOfEmployees|corporate clients trust|Empanelled|Wide network|hundreds of businesses|Experienced prof/i, path);
+  }
+});
+
+test('"Buy From Us" is in the menus only while a lot is for sale', async () => {
+  const admin = await adminLogin();
+  const linked = async () => /href="\/buy-from-us"/.test(await (await fetch(`${BASE}/about`)).text());
+  const { rows: [{ n }] } = await pool.query("SELECT COUNT(*)::int AS n FROM sale_lots WHERE status <> 'sold'");
+  if (!n) assert.equal(await linked(), false, 'no lots, no link');
+  const made = await admin.post('/api/admin/lots', { material: 'PET bottles', title: 'Test Lot', quantity: 2, unit: 'tonnes', status: 'available' });
+  assert.ok([200, 201].includes(made.status), made.text);
+  const { rows: [lot] } = await pool.query("SELECT id FROM sale_lots WHERE title = 'Test Lot' ORDER BY id DESC LIMIT 1");
+  try {
+    assert.equal(await linked(), true, 'the link comes back by itself');
+  } finally {
+    await admin.del(`/api/admin/lots/${lot.id}`);
+  }
+  if (!n) assert.equal(await linked(), false, 'and goes again');
+});
+
 test('home page numbers show only when the owner turns them on', async () => {
   const admin = await adminLogin();
   const { rows: [before] } = await pool.query("SELECT value FROM app_settings WHERE key = 'site_stats'");

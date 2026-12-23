@@ -22,7 +22,7 @@
       <a href="/book-pickup">Bulk Pickup</a>
       <a href="/full-clearance">Full Clearance</a>
       <a href="/areas">Areas</a>
-      <a href="/buy-from-us">Buy From Us (Recyclers)</a>
+      <% if (locals.lotsListed) { %><a href="/buy-from-us">Buy From Us (Recyclers)</a><% } %>
       <a href="#" id="footerInstall" hidden>Install the App</a>
       <% if (locals.loginEnabled || locals.customer) { %><a href="<%= locals.customer ? '/account' : '/login' %>"><%= locals.customer ? 'My Account' : 'Customer Login' %></a><% } %>
     </div>

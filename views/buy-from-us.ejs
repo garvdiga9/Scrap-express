@@ -9,7 +9,7 @@
 <%- include('partials/page-hero', {
   eyebrow: 'For Recyclers & Mills',
   heading: 'Buy Sorted, Baled Scrap From Us',
-  text: 'We collect from hundreds of businesses across Delhi NCR and sort it by material and grade. Lots below are ready to load; send an enquiry and we\'ll call with the price.',
+  text: 'We buy scrap from businesses across Delhi NCR and sort it by material and grade. When a lot is ready it is listed here; send an enquiry and we\'ll call with the price.',
 }) %>
 
   <% const list = locals.lots || []; %>
@@ -52,7 +52,7 @@
           <div class="lots-empty">
             <svg class="icon" aria-hidden="true"><use href="#icon-box"/></svg>
             <h2>No lots listed right now</h2>
-            <p>New stock comes in every week. Tell us what you buy and we'll call you when a matching lot is ready.</p>
+            <p>Tell us what you buy and we'll call you when a matching lot is ready.</p>
             <button type="button" class="btn btn-accent" data-callback>Request a Call Back</button>
           </div>
         <% } %>
@@ -60,13 +60,13 @@
 
       <%- include('partials/trade-terms') %>
 
-      <div class="rates-quote-note">
+      <% if (list.length) { %><div class="rates-quote-note">
         <div>
           <h3>Looking for a regular supply?</h3>
           <p>We can set aside a material and grade for you every month. Call us on <a href="tel:+919818826333">+91 98188 26333</a>.</p>
         </div>
         <a href="tel:+919818826333" class="btn btn-accent btn-lg">Call Us</a>
-      </div>
+      </div><% } %>
     </div>
   </section>
 

@@ -6,7 +6,7 @@ const pgSession = require('connect-pg-simple')(session);
 
 const pool = require('./db/pool');
 const {
-  AREAS, OTHER_AREA, SERVICE_KM, BUSINESS_TYPES, SCRAP_TYPES, PICKUP_FREQUENCIES, MIN_PICKUP_KG, SCRAP_LOCATIONS, SHOP_ADDRESS, TEAM_SIZE, PAYMENT_MODES, SHIPMENT_MODE, formatQuoteRate, readyDateRange,
+  AREAS, OTHER_AREA, SERVICE_KM, BUSINESS_TYPES, SCRAP_TYPES, PICKUP_FREQUENCIES, MIN_PICKUP_KG, SCRAP_LOCATIONS, SHOP_ADDRESS, PAYMENT_MODES, SHIPMENT_MODE, formatQuoteRate, readyDateRange,
 } = require('./data/business');
 const ratesRouter = require('./routes/rates');
 const pickupRouter = require('./routes/pickup');
@@ -186,7 +186,8 @@ app.get('/robots.txt', (req, res) => {
 // The public pages, so search engines find them all (PAGES is defined below),
 // plus a page for every area and every scrap rate.
 app.get('/sitemap.xml', async (req, res) => {
-  const entries = PAGES.map(({ path: pagePath, priority }) => ({
+  const lotsListed = await lots.anyListed();
+  const entries = PAGES.filter((p) => p.path !== '/buy-from-us' || lotsListed).map(({ path: pagePath, priority }) => ({
     path: pagePath, priority, changefreq: pagePath === '/rates' ? 'daily' : 'weekly',
   }));
   entries.push({ path: '/grievance', priority: '0.3', changefreq: 'monthly' });
@@ -287,6 +288,8 @@ app.use(async (req, res, next) => {
   // This page's own picture for WhatsApp, Facebook, LinkedIn and X (lib/og-image.js).
   res.locals.ogImage = `${SITE_URL}/og/${ogImage.keyFor(req.path)}.png`;
   res.locals.customer = null;
+  // "Buy From Us" is in the menus only while something is for sale.
+  res.locals.lotsListed = await lots.anyListed();
   res.locals.loginEnabled = firebase.enabled;
   res.locals.chatEnabled = require('./lib/chat').enabled;
   // For the "daily rates" sign-up box in the footer (cached, see lib/settings).
@@ -322,7 +325,6 @@ app.locals.scrapTypes = SCRAP_TYPES;
 app.locals.pickupFrequencies = PICKUP_FREQUENCIES;
 app.locals.scrapLocations = SCRAP_LOCATIONS;
 app.locals.shopAddress = SHOP_ADDRESS;
-app.locals.teamSize = TEAM_SIZE;
 app.locals.paymentModes = PAYMENT_MODES;
 app.locals.shipmentMode = SHIPMENT_MODE;
 app.locals.minPickupKg = MIN_PICKUP_KG;
