@@ -107,7 +107,7 @@ router.post('/push/test', requireAdmin, async (req, res) => {
 const STATUS_NOTICES = {
   pickup: {
     confirmed: (id) => ['Pickup confirmed 🚚', `Request #${id} is confirmed. Our team will call you with the pickup time.`],
-    completed: (id) => ['Pickup completed ✅', `Thank you! Request #${id} is complete. Your GST invoice and weight slip will follow.`],
+    completed: (id) => ['Pickup completed ✅', `Thank you! Request #${id} is complete. We look forward to your next pickup.`],
     cancelled: (id) => ['Request cancelled', `Pickup request #${id} was cancelled. Call us if this is unexpected.`],
   },
   demolition: {

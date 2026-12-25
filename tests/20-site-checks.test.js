@@ -42,12 +42,12 @@ test('every public page has its own share picture', async () => {
   // Pages that don't exist get the standard picture, not a made-up one.
   const other = await fetch(`${BASE}/og/no-such-page.png`, { redirect: 'manual' });
   assert.equal(other.status, 302);
-  assert.match(other.headers.get('location'), /og-image\.png$/);
+  assert.match(other.headers.get('location'), /\/og\/home\.png$/);
 });
 
 test('private pages keep the standard share picture', async () => {
   const html = await (await fetch(`${BASE}/login`)).text();
-  assert.match(html, /og-image\.png/);
+  assert.match(html, /\/og\/home\.png/);
   assert.doesNotMatch(html, /\/og\/login\.png/);
 });
 
@@ -113,6 +113,16 @@ test('"Buy From Us" is in the menus only while a lot is for sale', async () => {
     await admin.del(`/api/admin/lots/${lot.id}`);
   }
   if (!n) assert.equal(await linked(), false, 'and goes again');
+});
+
+test('customers are not promised a GST invoice', async () => {
+  const map = await (await fetch(`${BASE}/sitemap.xml`)).text();
+  const paths = [...map.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1] || '/');
+  const picks = ['/', '/about', '/book-pickup', paths.find((p) => p.startsWith('/areas/')), paths.find((p) => p.startsWith('/rates/'))].filter(Boolean);
+  for (const path of picks.flatMap((p) => [p, `${p}?lang=hi`])) {
+    const html = await (await fetch(`${BASE}${path}`)).text();
+    assert.doesNotMatch(html, /GST (invoice|bill|बिल)/i, path);
+  }
 });
 
 test('home page numbers show only when the owner turns them on', async () => {

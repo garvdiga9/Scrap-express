@@ -361,7 +361,7 @@ const PAGES = [
   {
     path: '/', view: 'index', page: 'home', priority: '1.0',
     title: 'Sell Scrap in Delhi NCR | Bulk Scrap Buyers | Scrap Express',
-    description: `Sell scrap in Delhi NCR to Scrap Express: bulk scrap buyers for factories, offices, hospitals, hotels and restaurants. Pickup from ${MIN_PICKUP_KG} kg, weighbridge weight, GST invoice, cash or bank payment.`,
+    description: `Sell scrap in Delhi NCR to Scrap Express: bulk scrap buyers for factories, offices, hospitals, hotels and restaurants. Pickup from ${MIN_PICKUP_KG} kg, weighbridge weight, digital receipt, cash or bank payment.`,
   },
   {
     path: '/rates', view: 'rates', page: 'rates', priority: '0.9',
@@ -376,7 +376,7 @@ const PAGES = [
   {
     path: '/book-pickup', view: 'book-pickup', page: 'book-pickup', priority: '0.9',
     title: 'Sell Scrap Online: Book a Bulk Pickup in Delhi NCR | Scrap Express',
-    description: 'Sell scrap online: book a one-time or scheduled bulk scrap pickup from your factory, office or site in Delhi NCR or within 50 km of Delhi. Weighbridge weight, GST invoice.',
+    description: 'Sell scrap online: book a one-time or scheduled bulk scrap pickup from your factory, office or site in Delhi NCR or within 50 km of Delhi. Weighbridge weight, digital receipt.',
   },
   {
     path: '/full-clearance', view: 'demolition', page: 'demolition', priority: '0.8',
@@ -485,7 +485,7 @@ app.get('/areas/:slug', async (req, res, next) => {
     res.render('area', {
       page: 'areas',
       title: fitTitle(`Scrap Buyer in ${area.name} | Bulk Scrap Pickup | Scrap Express`, `Scrap Buyer in ${area.name} | Scrap Express`),
-      description: `Sell bulk scrap in ${area.name}: we buy paper, plastic, metal and e-waste from businesses. Weighbridge weight, GST invoice, cash or bank payment.`,
+      description: `Sell bulk scrap in ${area.name}: we buy paper, plastic, metal and e-waste from businesses. Weighbridge weight, digital receipt, cash or bank payment.`,
       area,
       faqs: areas.areaFaqs(area, { minPickupKg: MIN_PICKUP_KG, serviceKm: SERVICE_KM }),
       rates: rateList,
@@ -508,7 +508,7 @@ app.get('/rates/:slug', async (req, res, next) => {
     res.render('rate', {
       page: 'rates',
       title: fitTitle(`${shortName} Scrap Rate Today in Delhi (₹${rate.priceText}${per}) | Scrap Express`, `${shortName} Scrap Rate Today (₹${rate.priceText}${per}) | Scrap Express`),
-      description: `Today's ${shortName.toLowerCase()} scrap rate in Delhi NCR: ₹${rate.priceText}${per}. ${rate.trend.label}. Bulk lots: weighbridge weight and GST invoice.`,
+      description: `Today's ${shortName.toLowerCase()} scrap rate in Delhi NCR: ₹${rate.priceText}${per}. ${rate.trend.label}. Bulk lots: weighbridge weight and digital receipt.`,
       rate,
       shortName,
       ratesUpdated,
@@ -535,7 +535,7 @@ app.get('/og/:key.png', ogImage.route(async (pagePath) => {
     return rate && `${rates.shortName(rate.name)} Scrap Rate Today: ₹${rate.priceText}${rate.unit === 'kg' ? '/kg' : ` per ${rate.unit}`}`;
   }
   return null;
-}), (req, res) => res.redirect(302, '/images/og-image.png'));
+}), (req, res) => res.redirect(302, '/og/home.png'));
 
 // Only same-site paths, so ?next= can't send people to another website.
 const safeNext = (value) => (typeof value === 'string' && /^\/(?![/\\])/.test(value) ? value : '/account');

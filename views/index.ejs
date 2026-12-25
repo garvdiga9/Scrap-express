@@ -21,13 +21,13 @@
                 data-words='<%= JSON.stringify(rotatorWords) %>'><%= rotatorWords[0] %></span><span class="rotator-caret" aria-hidden="true"></span>
           <span class="sr-only">Bulk scrap pickup from factories, offices, hospitals, restaurants, warehouses, schools, malls and hotels.</span>
         </p>
-        <p class="hero-sub">One-time clearances or scheduled pickups of <%= minPickupKg %> kg and above, within <%= serviceKm %> km of Delhi — weighed on a weighbridge, billed with a GST invoice and paid by cash or bank transfer, whichever you prefer.</p>
+        <p class="hero-sub">One-time clearances or scheduled pickups of <%= minPickupKg %> kg and above, within <%= serviceKm %> km of Delhi — weighed on a weighbridge, with a digital receipt and payment by cash or bank transfer, whichever you prefer.</p>
         <div class="hero-cta">
           <a href="/book-pickup" class="btn btn-accent btn-lg btn-glow">Request a Bulk Quote <span class="btn-arrow" aria-hidden="true">→</span></a>
           <a href="/rates" class="btn btn-outline-light btn-lg">View Indicative Rates</a>
         </div>
         <ul class="hero-badges">
-          <li><svg class="icon"><use href="#icon-paper"/></svg> GST Invoice</li>
+          <li><svg class="icon"><use href="#icon-paper"/></svg> Digital Receipt</li>
           <li><svg class="icon"><use href="#icon-scale"/></svg> Weighbridge Slip</li>
           <li><svg class="icon"><use href="#icon-shield"/></svg> Cash or Bank Transfer</li>
         </ul>
@@ -63,7 +63,7 @@
         </div>
         <div class="hero-card card-cash">
           <span class="cash-symbol">₹</span>
-          <p>GST invoice &amp; cash or bank transfer</p>
+          <p>Digital receipt &amp; cash or bank transfer</p>
         </div>
       </div>
     </div>
@@ -175,8 +175,8 @@
         </div>
         <div class="step-card">
           <span class="step-num">4</span>
-          <h3>GST Invoice &amp; Payment</h3>
-          <p>You receive a GST invoice and payment by cash or bank transfer, whichever you prefer.</p>
+          <h3>Receipt &amp; Payment</h3>
+          <p>You receive a digital receipt and payment by cash or bank transfer, whichever you prefer.</p>
         </div>
       </div>
     </div>
@@ -188,7 +188,7 @@
       <div class="section-head">
         <span class="eyebrow">A New Startup</span>
         <h2>Why We Started</h2>
-        <p>Selling business scrap often means phone calls, unclear weights and no bill. We are a new Delhi startup, and we want to make it simple and open.</p>
+        <p>Selling business scrap often means phone calls, unclear weights and no record. We are a new Delhi startup, and we want to make it simple and open.</p>
       </div>
       <div class="why-grid about-why-grid">
         <div class="why-card">
@@ -203,8 +203,8 @@
         </div>
         <div class="why-card">
           <svg class="icon icon-lg"><use href="#icon-paper"/></svg>
-          <h3>A Proper Bill</h3>
-          <p>A GST invoice for the scrap you sell, so your accounts stay clean.</p>
+          <h3>A Receipt Every Time</h3>
+          <p>A digital receipt with the weights, rates and amount, for your records.</p>
         </div>
         <div class="why-card">
           <svg class="icon icon-lg"><use href="#icon-truck"/></svg>
@@ -226,8 +226,8 @@
       <div class="why-grid">
         <div class="why-card">
           <svg class="icon icon-lg"><use href="#icon-paper"/></svg>
-          <h3>GST Invoice on Every Deal</h3>
-          <p>Proper GST billing for every transaction, ready for your company's books.</p>
+          <h3>Digital Receipt on Every Deal</h3>
+          <p>Weights, rates and the amount paid on one receipt, ready for your company's records.</p>
         </div>
         <div class="why-card">
           <svg class="icon icon-lg"><use href="#icon-scale"/></svg>
@@ -322,12 +322,12 @@
   <%# Answers to what people search for. The same answers go to search engines below. %>
   <% const faqs = [
     ['Who buys scrap in bulk in Delhi NCR?', `Scrap Express buys scrap in bulk from businesses: factories, offices, IT parks, hospitals, schools, malls, hotels, banquet halls, restaurants and warehouses across Delhi NCR. Book a pickup online or call +91 98188 26333.`],
-    ['Are you a kabadiwala?', `Think of us as a kabadiwala for businesses. We buy bulk scrap of ${minPickupKg} kg or more, weigh it on a weighbridge, and give you a GST invoice, so it's ready for your company's accounts.`],
+    ['Are you a kabadiwala?', `Think of us as a kabadiwala for businesses. We buy bulk scrap of ${minPickupKg} kg or more, weigh it on a weighbridge, and give you a digital receipt for your company's records.`],
     ['What scrap do you buy?', 'Paper and cardboard (raddi), plastic, iron and steel, copper, brass and aluminium, e-waste and IT equipment, old ACs and fridges, generators and motors, furniture and fixtures, glass, and mixed industrial or office scrap.'],
     ['What is the minimum quantity for a pickup?', `${minPickupKg} kg per pickup. You can add up several kinds of scrap to reach it. For smaller amounts, we may not be the right fit.`],
     ['Which areas do you cover?', `Delhi and anywhere within ${serviceKm} km of Delhi's boundary, including Gurugram, Manesar, Noida, Greater Noida, Faridabad, Ghaziabad, Sonipat, Bahadurgarh and Meerut.`],
     ['What are the scrap rates today?', 'Our Scrap Rates page shows indicative rates per kg, updated regularly. Your final rate depends on volume, grade and location, and we send it as a quote after seeing your details and photos.'],
-    ['How and when will I be paid?', 'By cash or UPI at the site, or by bank transfer, whichever you prefer. The amount is worked out from the weighbridge weight at pickup, with a GST invoice.'],
+    ['How and when will I be paid?', 'By cash or UPI at the site, or by bank transfer, whichever you prefer. The amount is worked out from the weighbridge weight at pickup, with a digital receipt.'],
     ['Where is your shop?', `Our shop is at ${shopAddress.full}. We pick up from businesses anywhere within ${serviceKm} km.`],
     ['Do I need to create an account?', 'No. We send your quote on WhatsApp or email with a private link where you can accept it. An account is optional, and lets you track all your requests in one place.'],
     ['Do you also do full clearances (demolition)?', `Yes. From schools, factories, offices, hotels, restaurants, banquets, shops and more, we buy and take away everything that sells as scrap, in one go, anywhere within ${serviceKm} km of Delhi. Send us the details with photos, we visit the site and tell you our price (one price for everything, or by weight), and once you accept, we give you a date.`],
@@ -358,10 +358,10 @@
   '@type': 'RecyclingCenter',
   name: 'Scrap Express',
   alternateName: ['Scrap Dilli', 'ScrapDilli Delhi'],
-  description: 'Bulk scrap buyers for businesses in Delhi NCR: pickup from factories, offices, hospitals, hotels and restaurants, weighbridge weight, GST invoice, and full clearance of business sites.',
+  description: 'Bulk scrap buyers for businesses in Delhi NCR: pickup from factories, offices, hospitals, hotels and restaurants, weighbridge weight, digital receipt, and full clearance of business sites.',
   url: `${siteUrl}/`,
   logo: `${siteUrl}/icons/icon-512.png`,
-  image: `${siteUrl}/images/og-image.png`,
+  image: `${siteUrl}/og/home.png`,
   telephone: '+91-98188-26333',
   email: 'scrapexpress@gmail.com',
   address: {
