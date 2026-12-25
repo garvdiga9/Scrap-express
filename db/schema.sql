@@ -789,6 +789,71 @@ BEGIN
     ON CONFLICT (key) DO NOTHING;
 END $$;
 
+-- One-time change of 2026-12-25 (runs once; marked done in app_settings): the
+-- 17 rates and trade names collected on the field, all per kg. "old" lists the
+-- rates each one replaces (their pages forward to it). "fresh" restarts the
+-- 30-day trend where the old price meant something else (joined rates, or a
+-- price per piece). A new database gets this list from db/seed.js instead.
+DO $$
+DECLARE
+  r RECORD;
+  keep_id INT;
+BEGIN
+  IF EXISTS (SELECT 1 FROM app_settings WHERE key = 'rates_field_2026_12_25') THEN
+    RETURN;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM scrap_categories) THEN
+    FOR r IN SELECT * FROM jsonb_to_recordset('[
+    {"name":"Newspaper (Bundle)","price":26,"icon":"newspaper","category":"paper","sort":1,"details":null,"old":["Newspaper"],"fresh":false,"readdress":false},
+    {"name":"Paper (Raddi)","price":22,"icon":"book","category":"paper","sort":2,"details":"Books and other paper.","old":["Books"],"fresh":true,"readdress":true},
+    {"name":"Cartons / Crafts (Gatta)","price":14,"icon":"box","category":"paper","sort":3,"details":"Cardboard, cartons, hardboard and duplex.","old":["Cardboard / Cartons","Crafts (Hardboard / Duplex)"],"fresh":true,"readdress":true},
+    {"name":"Plastic","price":15,"icon":"plastic","category":"plastic","sort":4,"details":"All types: PVC pipe, crystal, sheet, PET bottles and mixed plastic.","old":["Plastic Pipe (PVC)","Plastic Crystal","Plastic Sheet","Plastic Bottles (PET)","Colourful Mixed Plastic"],"fresh":true,"readdress":true},
+    {"name":"Iron (Loha)","price":35,"icon":"rebar","category":"iron-steel","sort":5,"details":"Saria, angle, girder, channel, pipe, GI chadar (white loha), cast iron (CI), machine parts, almirahs, grills, and anything else made of iron.","old":["Iron (Loha)"],"fresh":false,"readdress":false},
+    {"name":"Steel","price":55,"icon":"steel-plate","category":"iron-steel","sort":6,"details":"Stainless steel (S.S.), grades 202 and 304.","old":["S.S. Steel - 202","S.S. Steel - 304"],"fresh":true,"readdress":true},
+    {"name":"Copper (Tamba)","price":1150,"icon":"copper-pipe","category":"non-ferrous","sort":7,"details":"Pure copper: pipe, bare wire, sheet and pati. Covered wire has its own rate.","old":["Copper (Pure - Pipe / Wire / Sheet / Pati)"],"fresh":false,"readdress":false},
+    {"name":"Brass (Peetal)","price":740,"icon":"brass-pot","category":"non-ferrous","sort":8,"details":"Utensils and parts.","old":["Brass (Utensils / Parts)"],"fresh":false,"readdress":false},
+    {"name":"Aluminium / Silver","price":250,"icon":"aluminium-pot","category":"non-ferrous","sort":9,"details":"Utensils, sections (windows, doors, frames), motor parts, sheets, cans, and anything else made of aluminium. Silver wire has its own rate.","old":["Aluminium"],"fresh":false,"readdress":false},
+    {"name":"Copper Wire (Dori / Fitting)","price":600,"icon":"wire","category":"wire","sort":10,"details":"Wire from TVs, machines, grinders and other electronics, and house and factory wiring.","old":["Copper Wire (House / Factory PVC Fitting)","Copper Wire with Electronics (TV / Fridge / Washing Machine)"],"fresh":true,"readdress":false},
+    {"name":"Net Wire","price":450,"icon":"mesh","category":"wire","sort":11,"details":null,"old":["Net Wire"],"fresh":false,"readdress":false},
+    {"name":"AC Wire","price":330,"icon":"thick-cable","category":"wire","sort":12,"details":null,"old":["AC Wire"],"fresh":false,"readdress":false},
+    {"name":"Silver Wire","price":45,"icon":"wire","category":"wire","sort":13,"details":"Aluminium wire with its covering.","old":[],"fresh":false,"readdress":false},
+    {"name":"Inverter Battery (PP / White)","price":131,"icon":"battery","category":"other","sort":14,"details":null,"old":["Inverter Batteries"],"fresh":true,"readdress":false},
+    {"name":"Small Battery","price":115,"icon":"battery","category":"other","sort":15,"details":null,"old":[],"fresh":false,"readdress":false},
+    {"name":"Glass Bottles","price":7,"icon":"glass-bottle","category":"other","sort":16,"details":"Whiskey, house and factory bottles.","old":["Glass Bottles (Whiskey / House / Factory)"],"fresh":false,"readdress":false},
+    {"name":"Glass Items (Sheesha)","price":5,"icon":"glass-bottle","category":"other","sort":17,"details":null,"old":[],"fresh":false,"readdress":false}
+    ]'::jsonb) AS x(name TEXT, price NUMERIC, icon TEXT, category TEXT, sort INT, details TEXT, old JSONB, fresh BOOLEAN, readdress BOOLEAN)
+    LOOP
+      keep_id := NULL;
+      SELECT id INTO keep_id FROM scrap_categories WHERE r.old ? name ORDER BY sort_order, id LIMIT 1;
+      IF keep_id IS NULL THEN
+        INSERT INTO scrap_categories (name, unit, price, icon, category, sort_order, details)
+          VALUES (r.name, 'kg', r.price, r.icon, r.category, r.sort, r.details)
+          ON CONFLICT (name) DO NOTHING;
+        CONTINUE;
+      END IF;
+
+      UPDATE rate_slug_redirects SET category_id = keep_id
+        WHERE category_id IN (SELECT id FROM scrap_categories WHERE r.old ? name);
+      INSERT INTO rate_slug_redirects (old_slug, category_id)
+        SELECT slug, keep_id FROM scrap_categories
+        WHERE r.old ? name AND slug IS NOT NULL AND (id <> keep_id OR r.readdress)
+        ON CONFLICT (old_slug) DO UPDATE SET category_id = EXCLUDED.category_id;
+      DELETE FROM scrap_categories WHERE r.old ? name AND id <> keep_id;
+      UPDATE scrap_categories SET name = r.name, unit = 'kg', price = r.price, icon = r.icon, category = r.category,
+        sort_order = r.sort, details = r.details, slug = CASE WHEN r.readdress THEN NULL ELSE slug END, updated_at = NOW()
+        WHERE id = keep_id;
+      IF r.fresh THEN
+        DELETE FROM rate_history WHERE category_id = keep_id
+          AND id <> (SELECT MAX(id) FROM rate_history WHERE category_id = keep_id);
+      END IF;
+    END LOOP;
+  END IF;
+
+  INSERT INTO app_settings (key, value) VALUES ('rates_field_2026_12_25', NOW()::text)
+    ON CONFLICT (key) DO NOTHING;
+END $$;
+
 -- Every email the site sends (lib/mailer.js), so the admin's Email tab shows
 -- what went out and what failed. Kept 180 days.
 CREATE TABLE IF NOT EXISTS email_messages (

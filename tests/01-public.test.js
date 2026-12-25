@@ -54,6 +54,21 @@ test('all iron and all aluminium are one rate each, saying what they cover', asy
   assert.ok(!html.includes('Aluminium Section'), 'the separate aluminium rates are gone');
 });
 
+test('the 17 field rates are shown per kg, and old rate pages forward', async () => {
+  const list = await (await fetch(`${BASE}/api/rates`)).json();
+  const rows = Array.isArray(list) ? list : list.rates;
+  const price = Object.fromEntries(rows.map((r) => [r.name, r.price]));
+  assert.deepEqual(price, {
+    'Newspaper (Bundle)': 26, 'Paper (Raddi)': 22, 'Cartons / Crafts (Gatta)': 14, Plastic: 15,
+    'Iron (Loha)': 35, Steel: 55, 'Copper (Tamba)': 1150, 'Brass (Peetal)': 740, 'Aluminium / Silver': 250,
+    'Copper Wire (Dori / Fitting)': 600, 'Net Wire': 450, 'AC Wire': 330, 'Silver Wire': 45,
+    'Inverter Battery (PP / White)': 131, 'Small Battery': 115, 'Glass Bottles': 7, 'Glass Items (Sheesha)': 5,
+  });
+  assert.ok(rows.every((r) => r.unit === 'kg' && r.slug));
+  const battery = rows.find((r) => r.name.startsWith('Inverter'));
+  assert.equal(battery.trend.direction, 'flat', 'the old price per piece is not compared with the price per kg');
+});
+
 test('a joined rate\'s old page forwards to the rate that took it over', async () => {
   const { rows: [iron] } = await pool.query("SELECT id, slug FROM scrap_categories WHERE name = 'Iron (Loha)'");
   await pool.query("INSERT INTO rate_slug_redirects (old_slug, category_id) VALUES ('test-old-iron-rate', $1) ON CONFLICT (old_slug) DO NOTHING", [iron.id]);

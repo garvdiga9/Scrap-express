@@ -1,6 +1,6 @@
 <%# One scrap rate, drawn on the server (lib/rates.js gives the fields).
     Locals: rate, showTrend (the 30-day line and change). %>
-<article class="rate-card" data-category="<%= rate.category %>" data-search="<%= `${rate.name} ${rate.categoryLabel}`.toLowerCase() %>">
+<article class="rate-card" data-category="<%= rate.category %>" data-search="<%= `${rate.name} ${rate.categoryLabel} ${rate.details || ''}`.toLowerCase() %>">
   <% if (rate.image) { %>
     <img class="rate-media rate-photo" src="<%= rate.image %>" alt="<%= rate.name %> scrap" loading="lazy" decoding="async" width="320" height="200">
   <% } else { %>
