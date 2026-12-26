@@ -69,6 +69,20 @@ test('the 17 field rates are shown per kg, and old rate pages forward', async ()
   assert.equal(battery.trend.direction, 'flat', 'the old price per piece is not compared with the price per kg');
 });
 
+test('the 30-day change skips prices from before the restart, and counts later ones', async () => {
+  const { rows: [rate] } = await pool.query("INSERT INTO scrap_categories (name, unit, price, icon, category, slug) VALUES ('Test Trend Rate', 'kg', 100, 'metal', 'other', 'test-trend-rate') RETURNING id");
+  const label = async () => (await (await fetch(`${BASE}/rates/test-trend-rate`)).text()).match(/rate-chart-change">([^<]*)/)[1];
+  try {
+    await pool.query("INSERT INTO rate_history (category_id, price, recorded_at, before_restart) VALUES ($1, 20, NOW() - INTERVAL '10 days', TRUE)", [rate.id]);
+    assert.match(await label(), /No change/);
+    await pool.query("UPDATE rate_history SET recorded_at = NOW() - INTERVAL '5 days' WHERE category_id = $1 AND NOT before_restart", [rate.id]);
+    await pool.query('UPDATE scrap_categories SET price = 110 WHERE id = $1', [rate.id]);
+    assert.match(await label(), /₹10 \(10%\)/);
+  } finally {
+    await pool.query('DELETE FROM scrap_categories WHERE id = $1', [rate.id]);
+  }
+});
+
 test('a joined rate\'s old page forwards to the rate that took it over', async () => {
   const { rows: [iron] } = await pool.query("SELECT id, slug FROM scrap_categories WHERE name = 'Iron (Loha)'");
   await pool.query("INSERT INTO rate_slug_redirects (old_slug, category_id) VALUES ('test-old-iron-rate', $1) ON CONFLICT (old_slug) DO NOTHING", [iron.id]);

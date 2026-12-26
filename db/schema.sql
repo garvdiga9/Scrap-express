@@ -854,6 +854,21 @@ BEGIN
     ON CONFLICT (key) DO NOTHING;
 END $$;
 
+-- Restart of every rate's 30-day trend, 2026-12-26 (runs once): the prices
+-- before the field rates were corrected, not moved by the market. They are
+-- kept but no longer counted; later changes show as usual.
+ALTER TABLE rate_history ADD COLUMN IF NOT EXISTS before_restart BOOLEAN NOT NULL DEFAULT FALSE;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM app_settings WHERE key = 'rates_trend_restart_2026_12_26') THEN
+    RETURN;
+  END IF;
+  UPDATE rate_history h SET before_restart = TRUE
+    WHERE id < (SELECT MAX(id) FROM rate_history n WHERE n.category_id = h.category_id);
+  INSERT INTO app_settings (key, value) VALUES ('rates_trend_restart_2026_12_26', NOW()::text)
+    ON CONFLICT (key) DO NOTHING;
+END $$;
+
 -- Every email the site sends (lib/mailer.js), so the admin's Email tab shows
 -- what went out and what failed. Kept 180 days.
 CREATE TABLE IF NOT EXISTS email_messages (
