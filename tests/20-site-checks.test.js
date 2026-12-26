@@ -115,6 +115,18 @@ test('"Buy From Us" is in the menus only while a lot is for sale', async () => {
   if (!n) assert.equal(await linked(), false, 'and goes again');
 });
 
+test('search results get the name first, a full description and a big enough icon', async () => {
+  const html = await (await fetch(`${BASE}/`)).text();
+  assert.match(html, /<title>[^:<|]+: Sell Scrap in Delhi NCR/);
+  assert.ok(html.match(/<meta name="description" content="([^"]*)"/)[1].length <= 160);
+  for (const url of ['/favicon.ico', '/icons/favicon-96.png', '/icons/favicon-192.png']) {
+    assert.ok(html.includes(`href="${url}"`), url);
+    const res = await fetch(BASE + url);
+    assert.equal(res.status, 200, url);
+    assert.match(res.headers.get('content-type'), /^image\//, url);
+  }
+});
+
 test('customers are not promised a GST invoice', async () => {
   const map = await (await fetch(`${BASE}/sitemap.xml`)).text();
   const paths = [...map.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1] || '/');

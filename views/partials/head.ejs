@@ -71,7 +71,10 @@
 <meta name="twitter:image" content="<%= locals.ogImage && !locals.noindex ? ogImage : siteUrl + '/og/home.png' %>">
 <% if (googleVerification) { %><meta name="google-site-verification" content="<%= googleVerification %>"><% } %>
 <% if (bingVerification) { %><meta name="msvalidate.01" content="<%= bingVerification %>"><% } %>
-<link rel="icon" href="/icons/favicon-32.png" sizes="32x32">
+<%# Google shows a site's icon in results only from 48px up. %>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" href="/icons/favicon-96.png" sizes="96x96">
+<link rel="icon" type="image/png" href="/icons/favicon-192.png" sizes="192x192">
 <%# Installable app (PWA): manifest, home-screen icons, status bar colour. %>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#16a34a">

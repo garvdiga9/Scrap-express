@@ -360,8 +360,8 @@ app.locals.siteKeywords = 'ScrapDilli, Scrap Dilli, sell scrap Delhi, sell scrap
 const PAGES = [
   {
     path: '/', view: 'index', page: 'home', priority: '1.0',
-    title: 'Sell Scrap in Delhi NCR | Bulk Scrap Buyers | Scrap Express',
-    description: `Sell scrap in Delhi NCR to Scrap Express: bulk scrap buyers for factories, offices, hospitals, hotels and restaurants. Pickup from ${MIN_PICKUP_KG} kg, weighbridge weight, digital receipt, cash or bank payment.`,
+    title: 'Scrap Express: Sell Scrap in Delhi NCR | Bulk Scrap Buyers',
+    description: `Sell your business scrap in Delhi NCR. See today's rates, get a quote, and we pick it up: ${MIN_PICKUP_KG} kg and above, weighed on a weighbridge, paid by cash or bank.`,
   },
   {
     path: '/rates', view: 'rates', page: 'rates', priority: '0.9',

@@ -869,6 +869,11 @@ BEGIN
     ON CONFLICT (key) DO NOTHING;
 END $$;
 
+-- Net Wire is internet (LAN) cable, copper inside, not iron mesh (told
+-- 2026-12-26). Only while it still has the old picture, so it runs once.
+UPDATE scrap_categories SET icon = 'wire', details = COALESCE(details, 'Internet (LAN) cable.')
+  WHERE name = 'Net Wire' AND icon = 'mesh';
+
 -- Every email the site sends (lib/mailer.js), so the admin's Email tab shows
 -- what went out and what failed. Kept 180 days.
 CREATE TABLE IF NOT EXISTS email_messages (

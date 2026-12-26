@@ -112,8 +112,8 @@ const HI = {
   'Too many sign-ups from your connection. Please try again later.': 'आपके कनेक्शन से बहुत ज़्यादा साइन-अप हो गए हैं। कृपया बाद में कोशिश करें।',
 
   // ---------- Home ----------
-  'Sell Scrap in Delhi NCR | Bulk Scrap Buyers | Scrap Express': 'दिल्ली NCR में स्क्रैप बेचें | बल्क स्क्रैप खरीदार | Scrap Express',
-  'Sell scrap in Delhi NCR to Scrap Express: bulk scrap buyers for factories, offices, hospitals, hotels and restaurants. Pickup from 50 kg, weighbridge weight, digital receipt, cash or bank payment.': 'दिल्ली NCR में अपना स्क्रैप Scrap Express को बेचें: फैक्ट्रियों, ऑफिसों, अस्पतालों, होटलों और रेस्टोरेंट से बल्क स्क्रैप खरीदार। 50 किलो से पिकअप, धर्मकांटे का वज़न, डिजिटल रसीद, कैश या बैंक से भुगतान।',
+  'Scrap Express: Sell Scrap in Delhi NCR | Bulk Scrap Buyers': 'Scrap Express: दिल्ली NCR में स्क्रैप बेचें | बल्क स्क्रैप खरीदार',
+  "Sell your business scrap in Delhi NCR. See today's rates, get a quote, and we pick it up: 50 kg and above, weighed on a weighbridge, paid by cash or bank.": 'दिल्ली NCR में अपने बिज़नेस का स्क्रैप बेचें। आज के रेट देखें, कोटेशन लें, और हम उठा लेंगे: 50 किलो और ऊपर, धर्मकांटे पर तौल, कैश या बैंक से भुगतान।',
   'Scrap Ka Dher?': 'स्क्रैप का ढेर?',
   'Hum Hai Na!': 'हम हैं ना!',
   'Bulk scrap buyers for businesses across Delhi NCR.': 'दिल्ली NCR में व्यवसायों से बल्क स्क्रैप खरीदार।',
@@ -280,6 +280,7 @@ const HI = {
   'Copper Wire with Electronics (TV / Fridge / Washing Machine)': 'इलेक्ट्रॉनिक्स वाला तांबे का तार (TV / फ्रिज / वॉशिंग मशीन)',
   'Aluminium Wire': 'एल्युमिनियम तार',
   'Net Wire': 'नेट वायर',
+  'Internet (LAN) cable.': 'इंटरनेट (LAN) केबल।',
   'AC Wire': 'AC तार',
   'Glass Bottles (Whiskey / House / Factory)': 'कांच की बोतलें (व्हिस्की / घर / फैक्ट्री)',
   'Inverter Batteries': 'इन्वर्टर बैटरी',

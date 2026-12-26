@@ -21,7 +21,7 @@ const defaultRates = [
   ['Aluminium / Silver', 'kg', 250, 'aluminium-pot', 9, 'Utensils, sections (windows, doors, frames), motor parts, sheets, cans, and anything else made of aluminium. Silver wire has its own rate.', 'non-ferrous'],
   // Wire
   ['Copper Wire (Dori / Fitting)', 'kg', 600, 'wire', 10, 'Wire from TVs, machines, grinders and other electronics, and house and factory wiring.', 'wire'],
-  ['Net Wire', 'kg', 450, 'mesh', 11, null, 'wire'],
+  ['Net Wire', 'kg', 450, 'wire', 11, 'Internet (LAN) cable.', 'wire'],
   ['AC Wire', 'kg', 330, 'thick-cable', 12, null, 'wire'],
   ['Silver Wire', 'kg', 45, 'wire', 13, 'Aluminium wire with its covering.', 'wire'],
   // Batteries & glass
