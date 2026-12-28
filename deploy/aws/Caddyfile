@@ -1,5 +1,5 @@
 # HTTPS in front of the site. SITE_DOMAIN comes from /etc/caddy/caddy.env,
-# e.g. "scrapdilli.com, www.scrapdilli.com" (or a test address, see
+# e.g. "scrapyug.com, www.scrapyug.com" (or a test address, see
 # docs/AWS-MOVE.md). Caddy gets and renews the free certificate by itself.
 {$SITE_DOMAIN} {
 	encode zstd gzip

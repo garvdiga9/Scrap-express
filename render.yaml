@@ -69,7 +69,7 @@ services:
       # Play Store app (Trusted Web Activity). The fingerprint comes from Play
       # Console → Test and release → App integrity → App signing key certificate.
       - key: ANDROID_PACKAGE_NAME
-        value: com.scrapexpress.app
+        value: com.scrapyug.app
       - key: ANDROID_SHA256_CERT_FINGERPRINTS
         sync: false
       # Search engine ownership codes (Google Search Console, Bing Webmaster Tools).

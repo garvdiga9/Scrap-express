@@ -546,7 +546,7 @@
         <ol>
           <li>Make a Meta Business account and a WhatsApp Business Platform (Cloud API) app, with a phone number that isn't on the normal WhatsApp app.</li>
           <li>On the server, add <code>WHATSAPP_TOKEN</code> (a permanent token) and <code>WHATSAPP_PHONE_NUMBER_ID</code>.</li>
-          <li>Ask Meta to approve a <strong>Utility</strong> template with one slot, e.g. "ScrapDilli update: {{1}} For any question, call or WhatsApp us on +91 98188 26333." Put its name in <code>WHATSAPP_PICKUP_TEMPLATE</code>.</li>
+          <li>Ask Meta to approve a <strong>Utility</strong> template with one slot, e.g. "ScrapYug update: {{1}} For any question, call or WhatsApp us on +91 98188 26333." Put its name in <code>WHATSAPP_PICKUP_TEMPLATE</code>.</li>
           <li>For delivery reports and replies: in the Meta app, set the webhook to <code>/api/whatsapp/webhook</code> on our website, subscribe to "messages", and add <code>WHATSAPP_VERIFY_TOKEN</code> and <code>WHATSAPP_APP_SECRET</code> on the server.</li>
           <li>Send a test message below.</li>
         </ol>

@@ -13,7 +13,8 @@
     "migrate": "node db/migrate.js",
     "seed": "node db/seed.js",
     "test": "node tests/run.js",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "store-pictures": "node scripts/store-screenshots.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

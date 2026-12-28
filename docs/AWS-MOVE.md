@@ -1,4 +1,4 @@
-# Moving ScrapDilli from Render to AWS
+# Moving ScrapYug from Render to AWS
 
 Target, all in **AWS Mumbai (ap-south-1)**, the standard AWS setup:
 
@@ -47,7 +47,7 @@ In **EC2 → Security groups**, two groups in the default VPC:
 - `database-sg`: inbound **PostgreSQL 5432** only from `website-sg`.
 
 ## 2. S3 bucket (backups and releases)
-- **S3 → Create bucket**, e.g. `scrapdilli-files-<random>`, region Mumbai,
+- **S3 → Create bucket**, e.g. `scrapyug-files-<random>`, region Mumbai,
   *Block all public access* on, versioning on, default encryption on.
 - **Management → Lifecycle rules**:
   - `backups/`: delete after **30 days** (keeps a month of daily copies).
@@ -58,19 +58,19 @@ In **EC2 → Security groups**, two groups in the default VPC:
 ## 3. Database: RDS for PostgreSQL
 - **RDS → Create database** → *Standard create* → **PostgreSQL 17**.
 - Template *Free tier* if offered, otherwise *Dev/Test*, **Single-AZ**.
-- Name `scrapdilli-db`, master username e.g. `siteadmin`, and choose a long
+- Name `scrapyug-db`, master username e.g. `siteadmin`, and choose a long
   password (kept in my password manager; no `@ # / ?` symbols makes the
   address easier).
 - Instance **db.t4g.micro**, storage **gp3 20 GB**, storage autoscaling on
   (max 100 GB).
 - Connectivity: default VPC, **Public access: No**, security group
   `database-sg`.
-- Additional configuration: initial database name **`scrapdilli`**, automated
+- Additional configuration: initial database name **`scrapyug`**, automated
   backups **7 days**, encryption on, deletion protection **on**.
 - When it's ready, copy the **Endpoint**. The address is:
 
 ```
-postgres://siteadmin:PASSWORD@scrapdilli-db.xxxxxxxx.ap-south-1.rds.amazonaws.com:5432/scrapdilli
+postgres://siteadmin:PASSWORD@scrapyug-db.xxxxxxxx.ap-south-1.rds.amazonaws.com:5432/scrapyug
 ```
 
 No `?sslmode=` at the end: the server checks the database's certificate
@@ -93,7 +93,7 @@ with the Amazon RDS bundle (`DB_SSL_CA_FILE`), which is stricter.
      ]
    }
    ```
-2. **EC2 → Launch instance**: name `scrapdilli-web`, **Amazon Linux 2023
+2. **EC2 → Launch instance**: name `scrapyug-web`, **Amazon Linux 2023
    (64-bit Arm)**, type **t4g.small**, *no key pair* (Session Manager
    instead), security group `website-sg`, storage **30 GB gp3** (encrypted),
    *Advanced details → IAM instance profile*: `website-server`.
@@ -192,14 +192,14 @@ with the Amazon RDS bundle (`DB_SSL_CA_FILE`), which is stricter.
 2. Download a **fresh backup** from Render and repeat step 6.1–6.3.
 3. Point the address at AWS:
    - At the domain seller (or in Cloudflare, set to *DNS only* until the
-     certificate is issued): **A** records for `scrapdilli.com` and `www` →
+     certificate is issued): **A** records for `scrapyug.com` and `www` →
      the Elastic IP.
-   - On the server: `SITE_DOMAIN=scrapdilli.com, www.scrapdilli.com` in
-     `/etc/caddy/caddy.env`, `SITE_URL=https://scrapdilli.com` in
+   - On the server: `SITE_DOMAIN=scrapyug.com, www.scrapyug.com` in
+     `/etc/caddy/caddy.env`, `SITE_URL=https://scrapyug.com` in
      `/etc/website.env`, then
      `sudo systemctl restart caddy website`.
-   - Add `scrapdilli.com` to Firebase Authorized domains.
-4. On **Render**, set `SITE_URL` = `https://scrapdilli.com` too, so anyone
+   - Add `scrapyug.com` to Firebase Authorized domains.
+4. On **Render**, set `SITE_URL` = `https://scrapyug.com` too, so anyone
    still using the old onrender address is forwarded to the new one.
    Stop the staff and admin using Render from now on.
 5. Check everything from step 6.4 again on the real address.

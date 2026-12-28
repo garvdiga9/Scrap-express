@@ -159,7 +159,7 @@ app.use(session({
 app.get('/.well-known/assetlinks.json', (req, res) => {
   const fingerprints = String(process.env.ANDROID_SHA256_CERT_FINGERPRINTS || '')
     .split(',').map((f) => f.trim().toUpperCase()).filter(Boolean);
-  const packageName = process.env.ANDROID_PACKAGE_NAME || 'com.scrapexpress.app';
+  const packageName = process.env.ANDROID_PACKAGE_NAME || 'com.scrapyug.app';
   res.json(fingerprints.length ? [{
     relation: ['delegate_permission/common.handle_all_urls'],
     target: { namespace: 'android_app', package_name: packageName, sha256_cert_fingerprints: fingerprints },
@@ -351,7 +351,7 @@ app.locals.googleVerification = process.env.GOOGLE_SITE_VERIFICATION || '';
 app.locals.bingVerification = process.env.BING_SITE_VERIFICATION || '';
 // Words people type when they want to sell scrap. Search engines mostly read
 // the titles, descriptions and page text; these are a light extra hint.
-app.locals.siteKeywords = 'ScrapDilli, Scrap Dilli, sell scrap Delhi, sell scrap online, scrap buyer near me, scrap buyer Delhi NCR, bulk scrap buyer, '
+app.locals.siteKeywords = 'ScrapYug, Scrap Yug, sell scrap Delhi, sell scrap online, scrap buyer near me, scrap buyer Delhi NCR, bulk scrap buyer, '
   + 'scrap dealer near me, kabadiwala, kabadi wala near me, kabadiwala Delhi, raddi wala, scrap rates today Delhi, iron scrap rate today, '
   + 'copper scrap rate today, industrial scrap buyer, factory scrap buyer, office scrap disposal, e-waste buyer Delhi, old AC buyer, '
   + 'battery scrap buyer, scrap pickup Rohini, scrap pickup Gurugram Noida Faridabad, कबाड़ी वाला, कबाड़ बेचें, स्क्रैप खरीदार दिल्ली';

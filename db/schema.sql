@@ -1,4 +1,4 @@
--- Scrap Express database schema
+-- ScrapYug database schema
 
 CREATE TABLE IF NOT EXISTS admin_users (
   id SERIAL PRIMARY KEY,

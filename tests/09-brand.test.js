@@ -51,11 +51,11 @@ test('pages, Hindi pages, app files and API messages all use the new details', a
   assert.ok(security, 'renamed files keep the security headers');
 });
 
-test('with nothing set, the site is ScrapDilli everywhere', async () => {
+test('with nothing set, the site is ScrapYug everywhere', async () => {
   const base = process.env.TEST_BASE_URL || 'http://localhost:3000';
   const html = await (await fetch(`${base}/`)).text();
-  assert.match(html, /Scrap<strong>Dilli<\/strong>/, 'logo');
-  assert.doesNotMatch(html, /Scrap Express/);
-  assert.match(await (await fetch(`${base}/admin.webmanifest`)).text(), /SD Admin/);
+  assert.match(html, /Scrap<strong>Yug<\/strong>/, 'logo');
+  assert.doesNotMatch(html, /Scrap Express|Scrap ?Dilli/);
+  assert.match(await (await fetch(`${base}/admin.webmanifest`)).text(), /SY Admin/);
   assert.match(html, /\+91 98188 26333/, 'phone unchanged');
 });
