@@ -80,6 +80,8 @@ app.use(redirectToSiteUrl);
 // Security headers on every response (lib/security-headers.js).
 const { securityHeaders, cspReport } = require('./lib/security-headers');
 app.use(securityHeaders({ production: isProduction }));
+// Google's login window through our own address (lib/login-window.js).
+app.use(require('./lib/login-window').loginWindow({ projectId: process.env.FIREBASE_PROJECT_ID }));
 // Stylesheet and script links carry a fingerprint, so browsers can keep the
 // files for a year (lib/assets.js).
 const assets = require('./lib/assets');

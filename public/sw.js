@@ -100,6 +100,8 @@ self.addEventListener('fetch', (event) => {
   const sameOrigin = url.origin === self.location.origin;
 
   if (sameOrigin && url.pathname.startsWith('/api/')) return;
+  // Google's login window (lib/login-window.js) goes straight to the server.
+  if (sameOrigin && url.pathname.startsWith('/__/')) return;
 
   if (request.mode === 'navigate') {
     // The staff app works at sites with no signal: keep its page (it holds no
