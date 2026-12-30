@@ -133,6 +133,9 @@ const RATE_CATEGORIES = [
   { key: 'iron-steel', label: 'Iron & Steel' },
   { key: 'non-ferrous', label: 'Non-ferrous' },
   { key: 'wire', label: 'Wire' },
+  { key: 'appliances', label: 'AC & Appliances' },
+  { key: 'electrical', label: 'Fans & Electrical' },
+  { key: 'computers', label: 'Computers & TV' },
   { key: 'other', label: 'Other' },
 ];
 

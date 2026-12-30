@@ -18,8 +18,8 @@ const NOT_ACCEPTED = [
 // board. A rate is matched by its name; the label shows only when the owner
 // has listed a registered recycler of that type (Admin → Team → Legal details).
 const RECYCLER_HANDLED = [
-  { type: 'Batteries', match: /batter(y|ies)|inverter/i },
-  { type: 'E-waste', match: /e-?waste|computer|cpu|laptop|monitor|ups\b|pcb|server|printer|mobile|electronic|motherboard|hard disk/i },
+  { type: 'Batteries', match: /batter(y|ies)/i },
+  { type: 'E-waste', match: /e-?waste|computer|cpu|laptop|monitor|ups\b|pcb|server|printer|mobile|electronic|motherboard|hard disk|stabili[sz]er/i },
 ];
 
 // 'E-waste' / 'Batteries' / null for a rate or category name.

@@ -510,7 +510,7 @@ app.get('/rates/:slug', async (req, res, next) => {
     res.render('rate', {
       page: 'rates',
       title: fitTitle(`${shortName} Scrap Rate Today in Delhi (₹${rate.priceText}${per}) | Scrap Express`, `${shortName} Scrap Rate Today (₹${rate.priceText}${per}) | Scrap Express`),
-      description: `Today's ${shortName.toLowerCase()} scrap rate in Delhi NCR: ₹${rate.priceText}${per}. ${rate.trend.label}. Bulk lots: weighbridge weight and digital receipt.`,
+      description: `Today's ${shortName.toLowerCase()} scrap rate in Delhi NCR: ₹${rate.priceText}${per}. ${rate.trend.label}. ${rate.unit === 'piece' ? 'Priced per piece, with a digital receipt' : 'Bulk lots: weighbridge weight and digital receipt'}.`,
       rate,
       shortName,
       ratesUpdated,

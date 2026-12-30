@@ -58,8 +58,8 @@ function renderRates(rates) {
     const group = tr.querySelector('select');
     if (document.activeElement !== group) group.value = rate.category || 'other';
     const input = tr.querySelector('input');
-    if (input.value === input.dataset.saved) input.value = rate.price;
-    input.dataset.saved = rate.price;
+    if (input.value === input.dataset.saved) input.value = rate.price ?? '';
+    input.dataset.saved = rate.price ?? '';
     const hsn = tr.querySelector('.rate-hsn');
     const guess = rate.tax_guess || {};
     hsn.placeholder = guess.hsn || 'HSN';
@@ -134,7 +134,8 @@ function buildRateRow(rate) {
   input.type = 'number';
   input.step = '0.01';
   input.min = '0';
-  input.value = rate.price;
+  input.placeholder = 'No price';
+  input.value = rate.price ?? '';
   input.dataset.saved = input.value;
   input.setAttribute('aria-label', `Price for ${rate.name}`);
   const saveBtn = document.createElement('button');

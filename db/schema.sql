@@ -452,11 +452,11 @@ CREATE INDEX IF NOT EXISTS idx_rate_history_category ON rate_history(category_id
 -- Every rate's history starts with the price it has now.
 INSERT INTO rate_history (category_id, price, recorded_at)
   SELECT c.id, c.price, c.updated_at FROM scrap_categories c
-  WHERE NOT EXISTS (SELECT 1 FROM rate_history h WHERE h.category_id = c.id);
+  WHERE c.price IS NOT NULL AND NOT EXISTS (SELECT 1 FROM rate_history h WHERE h.category_id = c.id);
 -- From now on the database itself records every new price, however it's changed.
 CREATE OR REPLACE FUNCTION record_rate_history() RETURNS trigger AS $$
 BEGIN
-  IF TG_OP = 'INSERT' OR NEW.price IS DISTINCT FROM OLD.price THEN
+  IF NEW.price IS NOT NULL AND (TG_OP = 'INSERT' OR NEW.price IS DISTINCT FROM OLD.price) THEN
     INSERT INTO rate_history (category_id, price) VALUES (NEW.id, NEW.price);
   END IF;
   RETURN NEW;
@@ -873,6 +873,52 @@ END $$;
 -- 2026-12-26). Only while it still has the old picture, so it runs once.
 UPDATE scrap_categories SET icon = 'wire', details = COALESCE(details, 'Internet (LAN) cable.')
   WHERE name = 'Net Wire' AND icon = 'mesh';
+
+-- Items bought per piece (ACs, appliances, electricals, computers), 2026-12-30.
+-- The prices are only a starting guess, to be corrected in Admin → Scrap Rates,
+-- so they are left out of the 30-day trend. Runs once, so a deleted item stays
+-- deleted. (A rate may also have no price: the site then says "Ask for price".)
+ALTER TABLE scrap_categories ALTER COLUMN price DROP NOT NULL;
+DO $$
+DECLARE
+  last_sort INT;
+BEGIN
+  IF EXISTS (SELECT 1 FROM app_settings WHERE key = 'rates_per_piece_2026_12_30') THEN
+    RETURN;
+  END IF;
+  IF EXISTS (SELECT 1 FROM scrap_categories) THEN
+    UPDATE scrap_categories c SET name = r.new_name
+      FROM (VALUES ('Paper (Raddi)', 'Paper / Books (Raddi)'), ('Cartons / Crafts (Gatta)', 'Cardboard (Gatta)')) AS r(old_name, new_name)
+      WHERE c.name = r.old_name AND NOT EXISTS (SELECT 1 FROM scrap_categories x WHERE x.name = r.new_name);
+    SELECT MAX(sort_order) INTO last_sort FROM scrap_categories;
+    INSERT INTO scrap_categories (name, unit, price, icon, category, sort_order, details)
+      SELECT name, 'piece', price, icon, category, last_sort + n, details FROM (VALUES
+        (1, 'Window / Split AC (2 Ton)', 6000, 'snowflake', 'appliances', NULL),
+        (2, 'Window / Split AC (1.5 Ton)', 5000, 'snowflake', 'appliances', NULL),
+        (3, 'Inverter Window / Split AC (1.5 Ton)', 5500, 'snowflake', 'appliances', NULL),
+        (4, 'Inverter Window / Split AC (1 Ton)', 4500, 'snowflake', 'appliances', NULL),
+        (5, 'Window / Split AC (1 Ton)', 4000, 'snowflake', 'appliances', 'Indoor and outdoor unit together.'),
+        (6, 'Single Door Fridge', 1000, 'fridge', 'appliances', NULL),
+        (7, 'Double Door Fridge', 1800, 'fridge', 'appliances', NULL),
+        (8, 'Microwave', 300, 'microwave', 'appliances', NULL),
+        (9, 'Automatic Washing Machine', 1000, 'washing-machine', 'appliances', 'Fully automatic: top load or front load.'),
+        (10, 'Semi-Automatic Washing Machine', 700, 'washing-machine', 'appliances', 'Double drum.'),
+        (11, 'Ceiling Fan or Motor', 150, 'fan', 'electrical', NULL),
+        (12, 'Iron Cooler with Motor', 500, 'fan', 'electrical', NULL),
+        (13, 'Geyser', 500, 'geyser', 'electrical', NULL),
+        (14, 'UPS', 200, 'battery', 'electrical', NULL),
+        (15, 'Inverter / Stabiliser', 500, 'battery', 'electrical', NULL),
+        (16, 'Laptop', 500, 'laptop', 'computers', NULL),
+        (17, 'Computer CPU', 400, 'cpu', 'computers', NULL),
+        (18, 'Printer / Scanner / Fax / Monitor / TV / Tablet', 250, 'ewaste', 'computers', NULL)
+      ) AS v(n, name, price, icon, category, details)
+      ON CONFLICT (name) DO NOTHING;
+    UPDATE rate_history SET before_restart = TRUE
+      WHERE category_id IN (SELECT id FROM scrap_categories WHERE unit = 'piece' AND sort_order > last_sort);
+  END IF;
+  INSERT INTO app_settings (key, value) VALUES ('rates_per_piece_2026_12_30', NOW()::text)
+    ON CONFLICT (key) DO NOTHING;
+END $$;
 
 -- Every email the site sends (lib/mailer.js), so the admin's Email tab shows
 -- what went out and what failed. Kept 180 days.

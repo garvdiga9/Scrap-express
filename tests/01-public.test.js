@@ -2,7 +2,7 @@
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  BASE, client, pool, cleanUp,
+  BASE, client, adminLogin, pool, cleanUp,
 } = require('./helpers');
 const { MIN_PICKUP_KG, PICKUP_FREQUENCIES, RULES_VERSION } = require('../data/business');
 
@@ -54,19 +54,54 @@ test('all iron and all aluminium are one rate each, saying what they cover', asy
   assert.ok(!html.includes('Aluminium Section'), 'the separate aluminium rates are gone');
 });
 
-test('the 17 field rates are shown per kg, and old rate pages forward', async () => {
+test('the 17 field rates are shown per kg, the per-piece items per piece, and old rate pages forward', async () => {
   const list = await (await fetch(`${BASE}/api/rates`)).json();
   const rows = Array.isArray(list) ? list : list.rates;
-  const price = Object.fromEntries(rows.map((r) => [r.name, r.price]));
+  const perKg = rows.filter((r) => r.unit === 'kg');
+  const price = Object.fromEntries(perKg.map((r) => [r.name, r.price]));
   assert.deepEqual(price, {
-    'Newspaper (Bundle)': 26, 'Paper (Raddi)': 22, 'Cartons / Crafts (Gatta)': 14, Plastic: 15,
+    'Newspaper (Bundle)': 26, 'Paper / Books (Raddi)': 22, 'Cardboard (Gatta)': 14, Plastic: 15,
     'Iron (Loha)': 35, Steel: 55, 'Copper (Tamba)': 1150, 'Brass (Peetal)': 740, 'Aluminium / Silver': 250,
     'Copper Wire (Dori / Fitting)': 600, 'Net Wire': 450, 'AC Wire': 330, 'Silver Wire': 45,
     'Inverter Battery (PP / White)': 131, 'Small Battery': 115, 'Glass Bottles': 7, 'Glass Items (Sheesha)': 5,
   });
-  assert.ok(rows.every((r) => r.unit === 'kg' && r.slug));
-  const battery = rows.find((r) => r.name.startsWith('Inverter'));
+  assert.ok(perKg.every((r) => r.slug));
+  const pieces = rows.filter((r) => r.unit === 'piece');
+  assert.equal(pieces.length, 18);
+  assert.ok(['Laptop', 'Computer CPU'].every((n) => pieces.some((r) => r.name === n)));
+  assert.ok(pieces.every((r) => r.price > 0 && r.url && r.trend.direction === 'flat'));
+  assert.deepEqual(pieces.filter((r) => /AC \(/.test(r.name)).map((r) => r.slug), [
+    'window-split-ac-2-ton-scrap-rate-delhi', 'window-split-ac-1-5-ton-scrap-rate-delhi',
+    'inverter-window-split-ac-1-5-ton-scrap-rate-delhi', 'inverter-window-split-ac-1-ton-scrap-rate-delhi',
+    'window-split-ac-1-ton-scrap-rate-delhi',
+  ]);
+  const battery = rows.find((r) => r.name.startsWith('Inverter Battery'));
   assert.equal(battery.trend.direction, 'flat', 'the old price per piece is not compared with the price per kg');
+});
+
+test('an item without a price says "Ask for price" until one is saved in Admin', async () => {
+  const { rows: [fridge] } = await pool.query("SELECT id, slug, price, updated_at FROM scrap_categories WHERE name = 'Single Door Fridge'");
+  const page = async () => (await (await fetch(`${BASE}/rates`)).text()).split('<article').find((c) => c.includes('Single Door Fridge'));
+  const admin = await adminLogin();
+  try {
+    await pool.query('UPDATE scrap_categories SET price = NULL WHERE id = $1', [fridge.id]);
+    assert.match(await page(), /Ask for price/);
+    assert.doesNotMatch(await page(), /₹/);
+    assert.equal((await fetch(`${BASE}/rates/${fridge.slug}`)).status, 404);
+    assert.ok(!(await (await fetch(`${BASE}/sitemap.xml`)).text()).includes(fridge.slug));
+    const saved = await admin.put(`/api/admin/rates/${fridge.id}`, { price: 1234 });
+    assert.equal(saved.status, 200);
+    assert.match(await page(), /1,234<\/span> <span>\/ piece/);
+    assert.match(await page(), /No change in 30 days/);
+    const own = await fetch(`${BASE}/rates/${fridge.slug}`);
+    assert.equal(own.status, 200);
+    const ownPage = await own.text();
+    assert.match(ownPage, /₹1,234 per piece/);
+    assert.ok(!ownPage.includes('Paid on the weighbridge weight'), 'a per-piece item is not paid by weight');
+  } finally {
+    await pool.query('UPDATE scrap_categories SET price = $3, updated_at = $2 WHERE id = $1', [fridge.id, fridge.updated_at, fridge.price]);
+    await pool.query('UPDATE rate_history SET before_restart = TRUE WHERE category_id = $1', [fridge.id]);
+  }
 });
 
 test('the 30-day change skips prices from before the restart, and counts later ones', async () => {

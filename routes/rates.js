@@ -9,7 +9,7 @@ router.get('/', async (req, res) => {
     res.set('X-Rates-Updated', updated ? updated.toISOString() : '');
     res.json(list.map(({ trend, ...rate }) => ({
       ...rate,
-      trend: {
+      trend: trend && {
         direction: trend.direction, start: trend.start, change: trend.change, pct: trend.pct, label: trend.label,
       },
     })));

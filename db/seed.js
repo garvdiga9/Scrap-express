@@ -8,8 +8,8 @@ const { AREA_PAGES } = require('../data/areas');
 const defaultRates = [
   // Paper
   ['Newspaper (Bundle)', 'kg', 26, 'newspaper', 1, null, 'paper'],
-  ['Paper (Raddi)', 'kg', 22, 'book', 2, 'Books and other paper.', 'paper'],
-  ['Cartons / Crafts (Gatta)', 'kg', 14, 'box', 3, 'Cardboard, cartons, hardboard and duplex.', 'paper'],
+  ['Paper / Books (Raddi)', 'kg', 22, 'book', 2, 'Books and other paper.', 'paper'],
+  ['Cardboard (Gatta)', 'kg', 14, 'box', 3, 'Cardboard, cartons, hardboard and duplex.', 'paper'],
   // Plastic: one rate
   ['Plastic', 'kg', 15, 'plastic', 4, 'All types: PVC pipe, crystal, sheet, PET bottles and mixed plastic.', 'plastic'],
   // Iron & steel
@@ -29,6 +29,25 @@ const defaultRates = [
   ['Small Battery', 'kg', 115, 'battery', 15, null, 'other'],
   ['Glass Bottles', 'kg', 7, 'glass-bottle', 16, 'Whiskey, house and factory bottles.', 'other'],
   ['Glass Items (Sheesha)', 'kg', 5, 'glass-bottle', 17, null, 'other'],
+  // Per piece: starting guesses, to be corrected in Admin → Scrap Rates.
+  ['Window / Split AC (2 Ton)', 'piece', 6000, 'snowflake', 18, null, 'appliances'],
+  ['Window / Split AC (1.5 Ton)', 'piece', 5000, 'snowflake', 19, null, 'appliances'],
+  ['Inverter Window / Split AC (1.5 Ton)', 'piece', 5500, 'snowflake', 20, null, 'appliances'],
+  ['Inverter Window / Split AC (1 Ton)', 'piece', 4500, 'snowflake', 21, null, 'appliances'],
+  ['Window / Split AC (1 Ton)', 'piece', 4000, 'snowflake', 22, 'Indoor and outdoor unit together.', 'appliances'],
+  ['Single Door Fridge', 'piece', 1000, 'fridge', 23, null, 'appliances'],
+  ['Double Door Fridge', 'piece', 1800, 'fridge', 24, null, 'appliances'],
+  ['Microwave', 'piece', 300, 'microwave', 25, null, 'appliances'],
+  ['Automatic Washing Machine', 'piece', 1000, 'washing-machine', 26, 'Fully automatic: top load or front load.', 'appliances'],
+  ['Semi-Automatic Washing Machine', 'piece', 700, 'washing-machine', 27, 'Double drum.', 'appliances'],
+  ['Ceiling Fan or Motor', 'piece', 150, 'fan', 28, null, 'electrical'],
+  ['Iron Cooler with Motor', 'piece', 500, 'fan', 29, null, 'electrical'],
+  ['Geyser', 'piece', 500, 'geyser', 30, null, 'electrical'],
+  ['UPS', 'piece', 200, 'battery', 31, null, 'electrical'],
+  ['Inverter / Stabiliser', 'piece', 500, 'battery', 32, null, 'electrical'],
+  ['Laptop', 'piece', 500, 'laptop', 33, null, 'computers'],
+  ['Computer CPU', 'piece', 400, 'cpu', 34, null, 'computers'],
+  ['Printer / Scanner / Fax / Monitor / TV / Tablet', 'piece', 250, 'ewaste', 35, null, 'computers'],
 ];
 
 // Testimonials are deliberately not seeded: only real client reviews, added
@@ -65,6 +84,8 @@ async function seed() {
           [name, unit, price, icon, sort, details, category]
         );
       }
+      // Starting guesses are not market prices: leave them out of the trend.
+      await client.query("UPDATE rate_history SET before_restart = TRUE WHERE category_id IN (SELECT id FROM scrap_categories WHERE unit = 'piece')");
       console.log('Default scrap rates inserted.');
     } else {
       console.log('Scrap categories already exist, skipping.');

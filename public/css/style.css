@@ -518,6 +518,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .rate-price span:not(.price-val) { font-size: 13px; font-weight: 500; color: var(--color-text-light); }
 .rate-card { position: relative; }
 .rate-card[hidden] { display: none; }
+.rate-ask { font-size: 18px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) { .rate-card .rate-price:has(.rate-ask) { line-height: 1.4; } .rate-ask { font-size: 13px; } .rate-price .rate-ask + span:not(.price-val) { font-size: 11px; white-space: nowrap; } }
 /* The whole card opens the rate's own page. */
 .rate-link { color: inherit; text-decoration: none; }
 .rate-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
