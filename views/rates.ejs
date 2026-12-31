@@ -49,10 +49,9 @@
 
         <% if (rates.length) { %>
           <div class="rates-grid rates-grid-full" id="ratesGrid">
-            <% rates.forEach((rate) => { %><%- include('partials/rate-card', { rate, showTrend: true }) %><% }) %>
+            <% rates.forEach((rate) => { %><%- include('partials/rate-card', { rate }) %><% }) %>
           </div>
           <p class="rates-empty" id="ratesEmpty" hidden>No rates match your search. Try another word, or <a href="/book-pickup">ask us for a quote</a> for anything not listed.</p>
-          <p class="rates-trend-note">The line under each rate shows how its price moved over the last <%= trendDays %> days.</p>
         <% } else { %>
           <p class="rates-loading">Rates coming soon. Please call us for current pricing.</p>
         <% } %>

@@ -2,8 +2,8 @@
 <%- include('partials/sprite') %>
 <%- include('partials/header') %>
 
-<%# One scrap rate's own page (/rates/<slug>): today's price, its 30-day
-    trend and a quote button. Locals: rate, shortName, ratesUpdated, related. %>
+<%# One scrap rate's own page (/rates/<slug>): today's price
+    and a quote button. Locals: rate, shortName, ratesUpdated, related. %>
 <main id="top" tabindex="-1">
 
 <%- include('partials/page-hero', {
@@ -36,21 +36,6 @@
               <a href="/book-pickup" class="btn btn-accent btn-lg">Get a Bulk Quote</a>
               <a href="tel:+919818826333" class="btn btn-outline btn-lg">Call +91 98188 26333</a>
             </div>
-          </div>
-        </div>
-
-        <div class="rate-chart-card trend-<%= rate.trend.direction %>">
-          <h3>Last <%= trendDays %> days</h3>
-          <p class="rate-chart-change"><%= rate.trend.label %></p>
-          <% const values = rate.trend.values; const min = Math.min(...values); const max = Math.max(...values); %>
-          <svg class="rate-chart" viewBox="0 0 120 32" preserveAspectRatio="none" role="img"
-               aria-label="Price over the last <%= trendDays %> days: from ₹<%= rate.trend.start.toLocaleString('en-IN') %> to ₹<%= rate.priceText %>">
-            <path d="<%= rate.trend.path %>"/>
-          </svg>
-          <div class="rate-chart-scale" aria-hidden="true">
-            <span><%= trendDays %> days ago</span>
-            <span>Low ₹<%= min.toLocaleString('en-IN') %> · High ₹<%= max.toLocaleString('en-IN') %></span>
-            <span>Today</span>
           </div>
         </div>
       </div>

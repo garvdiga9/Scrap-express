@@ -92,7 +92,6 @@ test('an item without a price says "Ask for price" until one is saved in Admin',
     const saved = await admin.put(`/api/admin/rates/${fridge.id}`, { price: 1234 });
     assert.equal(saved.status, 200);
     assert.match(await page(), /1,234<\/span> <span>\/ piece/);
-    assert.match(await page(), /No change in 30 days/);
     const own = await fetch(`${BASE}/rates/${fridge.slug}`);
     assert.equal(own.status, 200);
     const ownPage = await own.text();
@@ -104,9 +103,17 @@ test('an item without a price says "Ask for price" until one is saved in Admin',
   }
 });
 
+test('the rate pages show only the price, not how it moved', async () => {
+  for (const p of ['/rates', '/rates/copper-scrap-rate-delhi']) {
+    const html = await (await fetch(`${BASE}${p}`)).text();
+    assert.ok(html.includes('₹'));
+    assert.doesNotMatch(html, /in 30 days|sparkline|rate-chart|Last 30 days/);
+  }
+});
+
 test('the 30-day change skips prices from before the restart, and counts later ones', async () => {
   const { rows: [rate] } = await pool.query("INSERT INTO scrap_categories (name, unit, price, icon, category, slug) VALUES ('Test Trend Rate', 'kg', 100, 'metal', 'other', 'test-trend-rate') RETURNING id");
-  const label = async () => (await (await fetch(`${BASE}/rates/test-trend-rate`)).text()).match(/rate-chart-change">([^<]*)/)[1];
+  const label = async () => (await (await fetch(`${BASE}/api/rates`)).json()).find((r) => r.name === 'Test Trend Rate').trend.label;
   try {
     await pool.query("INSERT INTO rate_history (category_id, price, recorded_at, before_restart) VALUES ($1, 20, NOW() - INTERVAL '10 days', TRUE)", [rate.id]);
     assert.match(await label(), /No change/);

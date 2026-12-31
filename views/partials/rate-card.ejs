@@ -1,5 +1,5 @@
 <%# One scrap rate, drawn on the server (lib/rates.js gives the fields).
-    Locals: rate, showTrend (the 30-day line and change). %>
+    Locals: rate. %>
 <article class="rate-card" data-category="<%= rate.category %>" data-search="<%= `${rate.name} ${rate.categoryLabel} ${rate.details || ''}`.toLowerCase() %>">
   <% if (rate.image) { %>
     <img class="rate-media rate-photo" src="<%= rate.image %>" alt="<%= rate.name %> scrap" loading="lazy" decoding="async" width="320" height="200">
@@ -13,11 +13,5 @@
     <div class="rate-price"><a class="rate-ask" href="/book-pickup">Ask for price</a> <span>/ <%= rate.unit %></span></div>
   <% } else { %>
     <div class="rate-price">₹<span class="price-val"><%= rate.priceText %></span> <span>/ <%= rate.unit %></span></div>
-  <% } %>
-  <% if (locals.showTrend && rate.trend) { %>
-    <div class="rate-trend trend-<%= rate.trend.direction %>">
-      <svg class="sparkline" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="<%= rate.trend.path %>"/></svg>
-      <span><%= rate.trend.label %></span>
-    </div>
   <% } %>
 </article>
