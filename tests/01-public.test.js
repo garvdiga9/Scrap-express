@@ -103,6 +103,13 @@ test('an item without a price says "Ask for price" until one is saved in Admin',
   }
 });
 
+test('public pages say only Delhi, not the full address', async () => {
+  for (const p of ['/', '/?lang=hi', '/about', '/about?lang=hi', '/rates', '/rules', '/rules?lang=hi']) {
+    const html = await (await fetch(`${BASE}${p}`)).text();
+    assert.doesNotMatch(html.slice(html.indexOf('<body')), /Rohini|रोहिणी|110085|google\.com\/maps/, p);
+  }
+});
+
 test('the rate pages show only the price, not how it moved', async () => {
   for (const p of ['/rates', '/rates/copper-scrap-rate-delhi']) {
     const html = await (await fetch(`${BASE}${p}`)).text();

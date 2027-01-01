@@ -1676,7 +1676,7 @@ const HI = {
   // ---------- Main shop address (data/business.js SHOP_ADDRESS) ----------
   'Shop No. 2, House No. 211, Block B-6, Sector 7, Rohini, New Delhi, Delhi 110085': 'शॉप नं. 2, मकान नं. 211, ब्लॉक B-6, सेक्टर 7, रोहिणी, नई दिल्ली, दिल्ली 110085',
   'Shop No. 2, House No. 211, Block B-6, Sector 7, Rohini, New Delhi, Delhi 110085, India': 'शॉप नं. 2, मकान नं. 211, ब्लॉक B-6, सेक्टर 7, रोहिणी, नई दिल्ली, दिल्ली 110085, भारत',
-  'Our shop: Shop No. 2, House No. 211, Block B-6, Sector 7, Rohini, New Delhi, Delhi 110085.': 'हमारी दुकान: शॉप नं. 2, मकान नं. 211, ब्लॉक B-6, सेक्टर 7, रोहिणी, नई दिल्ली, दिल्ली 110085।',
+  'We are based in Delhi.': 'हम दिल्ली से हैं।',
   'Pickups within {n} km of Delhi': 'दिल्ली से {n} किमी के अंदर पिकअप',
 
   // ---------- New startup (Dec 2026) ----------
@@ -1693,10 +1693,10 @@ const HI = {
   'Live Pickup Tracking': 'पिकअप की लाइव जानकारी',
   'Pick a time slot and see when our team is on the way.': 'अपना समय चुनें और देखें कि हमारी टीम कब रास्ते में है।',
   "A new startup that buys scrap from Delhi's businesses, from a single office clear-out to regular pickups.": 'एक नया स्टार्टअप जो दिल्ली के व्यवसायों से स्क्रैप खरीदता है, एक ऑफ़िस की सफ़ाई से लेकर नियमित पिकअप तक।',
-  'We are a new startup in Rohini, Delhi. We started because selling business scrap often means phone calls, unclear weights and no record, and we think it can be simpler.': 'हम रोहिणी, दिल्ली का एक नया स्टार्टअप हैं। हमने शुरुआत इसलिए की क्योंकि व्यवसाय का स्क्रैप बेचने में अक्सर बार-बार फ़ोन, वज़न की अनिश्चितता और कोई रिकॉर्ड नहीं होता, और हम मानते हैं कि यह आसान हो सकता है।',
+  'We are a new startup in Delhi. We started because selling business scrap often means phone calls, unclear weights and no record, and we think it can be simpler.': 'हम दिल्ली का एक नया स्टार्टअप हैं। हमने शुरुआत इसलिए की क्योंकि व्यवसाय का स्क्रैप बेचने में अक्सर बार-बार फ़ोन, वज़न की अनिश्चितता और कोई रिकॉर्ड नहीं होता, और हम मानते हैं कि यह आसान हो सकता है।',
   'We buy plastic scrap, waste paper, iron and steel, non-ferrous metals and electronic scrap in bulk. We weigh every load properly and pay promptly, with the paperwork your accounts team needs.': 'हम प्लास्टिक स्क्रैप, रद्दी कागज़, लोहा और स्टील, अलौह धातुएं और इलेक्ट्रॉनिक स्क्रैप थोक में खरीदते हैं। हम हर लोड को सही तौलते हैं और समय पर भुगतान करते हैं, उन कागज़ों के साथ जो आपकी अकाउंट्स टीम को चाहिए।',
   'New startup': 'नया स्टार्टअप',
-  'Based in Rohini, Delhi': 'रोहिणी, दिल्ली से',
+  'Based in Delhi': 'दिल्ली से',
   'Small team': 'छोटी टीम',
   'Hands-on, so you talk to us directly': 'खुद काम संभालती है, इसलिए आप सीधे हमसे बात करते हैं',
   'From single lots to regular pickups': 'एक लॉट से नियमित पिकअप तक',
@@ -1723,12 +1723,12 @@ const HI = {
 
   // ---------- About Us page ----------
   'About Us: Bulk Scrap Buyers in Delhi NCR | Scrap Express': 'हमारे बारे में: दिल्ली NCR में बल्क स्क्रैप खरीदार | Scrap Express',
-  'We buy and recycle scrap in Delhi NCR: plastic, paper, iron and steel, metals and e-waste, for businesses large and small. Our story, how we work and where to find us.': 'हम दिल्ली NCR में स्क्रैप खरीदते और रीसायकल करते हैं: प्लास्टिक, कागज़, लोहा और स्टील, धातुएं और ई-वेस्ट, छोटे-बड़े हर व्यवसाय के लिए। हमारी कहानी, हमारा काम करने का तरीका और हमारा पता।',
+  'We buy and recycle scrap in Delhi NCR: plastic, paper, iron and steel, metals and e-waste, for businesses large and small. Our story, how we work and how to reach us.': 'हम दिल्ली NCR में स्क्रैप खरीदते और रीसायकल करते हैं: प्लास्टिक, कागज़, लोहा और स्टील, धातुएं और ई-वेस्ट, छोटे-बड़े हर व्यवसाय के लिए। हमारी कहानी, हमारा काम करने का तरीका और हमसे संपर्क का तरीका।',
   "Delhi's scrap partner for businesses": 'व्यवसायों के लिए दिल्ली का स्क्रैप पार्टनर',
   'A simpler way for businesses to sell scrap': 'व्यवसायों के लिए स्क्रैप बेचने का आसान तरीका',
   'We use modern tools to keep it simple: online quotes, pickup slots you choose, live updates as our team arrives, and a digital receipt for every pickup. Selling scrap should be as simple for a business as ordering anything else.': 'इसे आसान रखने के लिए हम आधुनिक साधन इस्तेमाल करते हैं: ऑनलाइन कोटेशन, आपकी पसंद का पिकअप समय, टीम के पहुंचने की लाइव जानकारी और हर पिकअप की डिजिटल रसीद। किसी व्यवसाय के लिए स्क्रैप बेचना उतना ही आसान होना चाहिए जितना कुछ और मंगाना।',
   'Bulk scrap buying in Delhi NCR, with the paperwork your accounts team needs.': 'दिल्ली NCR में बल्क स्क्रैप की खरीद, उन कागज़ों के साथ जो आपकी अकाउंट्स टीम को चाहिए।',
-  'Our shop is at {address}. We pick up from businesses anywhere within {km} km.': 'हमारी दुकान {address} पर है। हम {km} किमी के अंदर कहीं भी व्यवसायों से पिकअप करते हैं।',
+  'We are based in Delhi. We pick up from businesses anywhere within {km} km.': 'हम दिल्ली से हैं। हम {km} किमी के अंदर कहीं भी व्यवसायों से पिकअप करते हैं।',
   'About Us': 'हमारे बारे में',
   'Our story': 'हमारी कहानी',
   'Our Story': 'हमारी कहानी',
@@ -1767,7 +1767,8 @@ const HI = {
   'Less waste in landfills': 'कूड़े के ढेरों में कम कचरा',
   'E-waste recycled responsibly': 'ई-वेस्ट की ज़िम्मेदारी से रीसाइक्लिंग',
   'Visit Us': 'हमसे मिलें',
-  'Our shop in Rohini': 'रोहिणी में हमारी दुकान',
+  'We are based in Delhi': 'हम दिल्ली से हैं',
+  'Delhi': 'दिल्ली',
   'Open in Google Maps': 'Google Maps में खोलें',
 
   // ---------- Team size ----------
@@ -2083,7 +2084,7 @@ const HI = {
 
   // ---------- Home FAQ: UPI and shop location (Nov 2026) ----------
   'By cash or UPI at the site, or by bank transfer, whichever you prefer. The amount is worked out from the weighbridge weight at pickup, with a digital receipt.': 'साइट पर नकद या UPI से, या बैंक ट्रांसफ़र से, जो आप चाहें। रक़म पिकअप पर धर्मकांटे के वज़न से तय होती है, डिजिटल रसीद के साथ।',
-  'Where is your shop?': 'आपकी दुकान कहां है?',
+  'Where are you based?': 'आप कहां से हैं?',
 };
 
 module.exports = { HI };

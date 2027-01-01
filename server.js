@@ -397,7 +397,7 @@ const PAGES = [
   {
     path: '/about', view: 'about', page: 'about', priority: '0.6',
     title: 'About Us: Bulk Scrap Buyers in Delhi NCR | Scrap Express',
-    description: 'We buy and recycle scrap in Delhi NCR: plastic, paper, iron and steel, metals and e-waste, for businesses large and small. Our story, how we work and where to find us.',
+    description: 'We buy and recycle scrap in Delhi NCR: plastic, paper, iron and steel, metals and e-waste, for businesses large and small. Our story, how we work and how to reach us.',
   },
   {
     path: '/rules', view: 'rules', page: 'rules', priority: '0.3',

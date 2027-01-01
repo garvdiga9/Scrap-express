@@ -328,7 +328,7 @@
     ['Which areas do you cover?', `Delhi and anywhere within ${serviceKm} km of Delhi's boundary, including Gurugram, Manesar, Noida, Greater Noida, Faridabad, Ghaziabad, Sonipat, Bahadurgarh and Meerut.`],
     ['What are the scrap rates today?', 'Our Scrap Rates page shows indicative rates per kg, updated regularly. Your final rate depends on volume, grade and location, and we send it as a quote after seeing your details and photos.'],
     ['How and when will I be paid?', 'By cash or UPI at the site, or by bank transfer, whichever you prefer. The amount is worked out from the weighbridge weight at pickup, with a digital receipt.'],
-    ['Where is your shop?', `Our shop is at ${shopAddress.full}. We pick up from businesses anywhere within ${serviceKm} km.`],
+    ['Where are you based?', `We are based in Delhi. We pick up from businesses anywhere within ${serviceKm} km.`],
     ['Do I need to create an account?', 'No. We send your quote on WhatsApp or email with a private link where you can accept it. An account is optional, and lets you track all your requests in one place.'],
     ['Do you also do full clearances (demolition)?', `Yes. From schools, factories, offices, hotels, restaurants, banquets, shops and more, we buy and take away everything that sells as scrap, in one go, anywhere within ${serviceKm} km of Delhi. Send us the details with photos, we visit the site and tell you our price (one price for everything, or by weight), and once you accept, we give you a date.`],
   ]; %>
@@ -365,9 +365,8 @@
   telephone: '+91-98188-26333',
   email: 'scrapexpress@gmail.com',
   address: {
-    '@type': 'PostalAddress', streetAddress: shopAddress.street, addressLocality: shopAddress.city, addressRegion: shopAddress.region, postalCode: shopAddress.postalCode, addressCountry: shopAddress.country,
+    '@type': 'PostalAddress', addressLocality: 'Delhi', addressRegion: shopAddress.region, addressCountry: shopAddress.country,
   },
-  hasMap: shopAddress.mapsUrl,
   areaServed: ['Delhi', 'Gurugram', 'Noida', 'Greater Noida', 'Faridabad', 'Ghaziabad', 'Sonipat', 'Bahadurgarh', 'Manesar', 'Meerut']
     .map((city) => ({ '@type': 'City', name: city })),
   openingHoursSpecification: [
